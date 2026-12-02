@@ -24,7 +24,7 @@ metaItems:
 coverImage:
     src: ./assets/components-showcase.avif
     alt: Chlorophyll component showcase
-    blurhash: "L9Q,dm9t01NK_MDjQ.ixR%M_%L%M"
+    blurhash: "L9QmbW9t01NL_MDjQ.ixR%M_-o%M"
 openGraph:
     title: Chlorophyll
     description: >-

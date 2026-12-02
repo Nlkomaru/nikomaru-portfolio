@@ -31,7 +31,7 @@ const projects = [
         image: {
             src: chlorophyllImageSrc,
             alt: "Chlorophyll のコンポーネント一覧",
-            blurhash: "L9Q,dm9t01NK_MDjQ.ixR%M_%L%M",
+            blurhash: "L9QmbW9t01NL_MDjQ.ixR%M_-o%M",
         },
     },
     {
