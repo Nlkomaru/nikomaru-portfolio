@@ -47,6 +47,13 @@ MineAuth は、MinecraftサーバーにSSOを導入し、Webアプリケーシ�
 
 ---
 
+image:
+src: ./assets/authorization.avif
+alt: MineAuthのログイン画面
+caption: MineAuthのログイン画面
+layout: right-image
+---
+
 ## 認証基盤
 
 認証基盤としては、[Keycloak](https://www.keycloak.org/) や [Ory Hydra](https://www.ory.com/hydra) などの導入も検討しました。これらはセキュリティ面で実績があり、OIDCプロバイダーとして信頼性の高い選択肢です。しかし、Minecraftサーバーと連携する場合、別サーバーや外部データベースの運用が必要となり、Minecraft特有のプレイヤーデータとの統合も求められるため、全体の構成が複雑になりがちであると感じました。

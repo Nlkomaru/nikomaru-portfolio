@@ -20,7 +20,7 @@ metaItems:
 coverImage:
     src: ./assets/app-showcase.avif
     alt: MoriPath screen design
-    blurhash: "UIKLpv?v4-00tlNF?IkV00xuiwD%~Xxa00IU"
+    blurhash: "LMN1W7kW?a~qxut7juofRjozRiMx"
 openGraph:
     title: MoriPath
     description: A web application for the Morino Party Minecraft server that integrates with MineAuth to work with player information and server features.
