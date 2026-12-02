@@ -20,7 +20,7 @@ metaItems:
 coverImage:
     src: ./assets/app-showcase.avif
     alt: MoriPath の画面デザイン
-    blurhash: "LMN1W7kW?a~qxut7juofRjozRiMx"
+    blurhash: "LMM@=fkW.7~qxuozjtofV@ozRiMx"
 openGraph:
     title: MoriPath
     description: もりのパーティのMinecraftサーバー向けに、MineAuthと連携してプレイヤー情報やサーバー機能を扱うWebアプリケーションです。

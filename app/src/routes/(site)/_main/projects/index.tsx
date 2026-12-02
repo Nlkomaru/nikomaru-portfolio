@@ -53,7 +53,7 @@ const projects = [
         image: {
             src: moriPathImageSrc,
             alt: "MoriPath の画面デザイン",
-            blurhash: "LMN1W7kW?a~qxut7juofRjozRiMx",
+            blurhash: "LMM@=fkW.7~qxuozjtofV@ozRiMx",
         },
     },
 
