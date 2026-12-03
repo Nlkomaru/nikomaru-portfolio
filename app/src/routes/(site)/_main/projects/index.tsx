@@ -3,7 +3,7 @@ import { sva } from "styled-system/css";
 import { m } from "../../../../paraglide/messages";
 import ProjectGallery from "./-components/project-gallery";
 import ProjectsHeader from "./-components/projects-header";
-import chlorophyllImageSrc from "./-content/Chlorophyll/assets/chlorophyll.avif?url";
+import chlorophyllImageSrc from "./-content/Chlorophyll/assets/components-showcase.avif?url";
 import mineAuthImageSrc from "./-content/MineAuth/assets/community.png?url";
 import mineStampImageSrc from "./-content/MineStamp/assets/player-with-emoji.avif?url";
 import moriPathImageSrc from "./-content/MoriPath/assets/app-showcase.png?url";
@@ -30,8 +30,8 @@ const projects = [
         year: "2025 — Present",
         image: {
             src: chlorophyllImageSrc,
-            alt: "Chlorophyll のロゴ画像",
-            blurhash: "UCQANz5PxY?bW+xaIpODWF~W?b-;?u%29Y%N",
+            alt: "Chlorophyll のコンポーネント一覧",
+            blurhash: "L9QmbW9t01NL_MDjQ.ixR%M_-o%M",
         },
     },
     {
@@ -53,7 +53,7 @@ const projects = [
         image: {
             src: moriPathImageSrc,
             alt: "MoriPath の画面デザイン",
-            blurhash: "UIKLpv?v4-00tlNF?IkV00xuiwD%~Xxa00In",
+            blurhash: "LMM@=fkW.7~qxuozjtofV@ozRiMx",
         },
     },
 

@@ -47,6 +47,13 @@ MineAuth was developed to introduce SSO to a Minecraft server and let web applic
 
 ---
 
+image:
+src: ./assets/authorization.avif
+alt: MineAuth login screen
+caption: MineAuth login screen
+layout: right-image
+---
+
 ## Authentication Platform
 
 I also considered established solutions such as [Keycloak](https://www.keycloak.org/) and [Ory Hydra](https://www.ory.com/hydra). They are reliable options with proven security records as OIDC providers. However, when integrating them with a Minecraft server, they would require operating separate servers or external databases and connecting them back to Minecraft-specific player data, which would make the overall architecture more complex.
