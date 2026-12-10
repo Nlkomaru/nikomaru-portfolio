@@ -136,6 +136,21 @@ describe("toSlides", () => {
             "older-presentation",
         ]);
     });
+
+    it("strips trailing Slidev suffixes from legacy slide titles while keeping topic titles", () => {
+        const slides = toSlides([
+            createSlideInfo({
+                id: "legacy",
+                title: "Burikaigi2025 参加記 - Slidev",
+            }),
+            createSlideInfo({
+                id: "topic",
+                title: "Slidevでスライドを作る",
+            }),
+        ]);
+
+        expect(slides.map((slide) => slide.title)).toEqual(["Burikaigi2025 参加記", "Slidevでスライドを作る"]);
+    });
 });
 
 function createSlideInfo(overrides: Partial<SlideInfoV2>): SlideInfoV2 {

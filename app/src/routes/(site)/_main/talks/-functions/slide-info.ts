@@ -1,3 +1,4 @@
+import { normalizeSlideTitle } from "../../slide/-functions/slide-route-helper";
 import type { Slide } from "../-types/slide";
 
 export type SlideInfoV2 = {
@@ -34,7 +35,7 @@ function toSlide(slideInfo: SlideInfoV2): Slide {
 
     return {
         id: slideInfo.id,
-        title: slideInfo.title,
+        title: normalizeSlideTitle(slideInfo.title) ?? slideInfo.title,
         // 新しい slide-info は pictures 配列を持つので、その先頭をサムネイルに使う。
         thumbnailImage: thumbnail ? `/slide/${slideInfo.id}/${thumbnail.path}` : undefined,
         // 一部データの揺れも吸収できるよう blur もフォールバックで読む。
