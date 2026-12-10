@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { sva } from "styled-system/css";
+import { m } from "../../../../paraglide/messages";
+import { getLocale } from "../../../../paraglide/runtime";
+import { buildPageHead } from "../../../-functions/seo";
 import { PhotoGallery } from "./-components/photo-gallery";
 import { getPhotoEntries } from "./-functions/get-photo-entries";
 
@@ -43,6 +46,13 @@ const photoPageStyles = sva({
 export const Route = createFileRoute("/(site)/_main/photos/")({
     loader: () => getPhotoEntries(),
     staleTime: 1000 * 60 * 5,
+    head: () =>
+        buildPageHead({
+            path: "/photos",
+            locale: getLocale(),
+            title: `${m["photos.pageTitle"]()} | Nikomaru Portfolio`,
+            description: m["photos.metaDescription"](),
+        }),
     component: PhotoPage,
 });
 

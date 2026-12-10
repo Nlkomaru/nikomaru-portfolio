@@ -7,6 +7,9 @@ export default defineConfig({
         compatibilityFlags: ["nodejs_compat"],
         entrypoint: "./worker.ts",
         previewUrls: true,
+        assets: {
+            htmlHandling: "drop-trailing-slash",
+        },
         observability: {
             enabled: true,
         },

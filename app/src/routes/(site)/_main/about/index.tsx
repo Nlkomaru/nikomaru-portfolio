@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { sva } from "styled-system/css";
 import { getLocale } from "../../../../paraglide/runtime";
+import { buildPageHead } from "../../../-functions/seo";
 import AboutIntroduction from "./-components/about-introduction";
 import AboutPersonalSections from "./-components/about-personal-sections";
 import CareerTimeline from "./-components/career-timeline";
@@ -45,17 +46,12 @@ export const Route = createFileRoute("/(site)/_main/about/")({
         const locale = getLocale();
         const profile = data.profile[locale];
 
-        return {
-            meta: [
-                {
-                    title: `${profile.pageTitle} | Nikomaru Portfolio`,
-                },
-                {
-                    name: "description",
-                    content: profile.metaDescription,
-                },
-            ],
-        };
+        return buildPageHead({
+            path: "/about",
+            locale,
+            title: `${profile.pageTitle} | Nikomaru Portfolio`,
+            description: profile.metaDescription,
+        });
     },
     component: AboutPage,
 });

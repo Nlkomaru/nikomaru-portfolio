@@ -1,4 +1,5 @@
 import handler from "@tanstack/react-start/server-entry";
+import "./src/i18n/paraglide-setup";
 import { paraglideMiddleware } from "./src/paraglide/server";
 
 export default {

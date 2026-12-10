@@ -6,6 +6,7 @@ import { m } from "../paraglide/messages";
 import { getLocale } from "../paraglide/runtime";
 import { IntroP2 } from "./-components/intro-p2";
 import { IntroP3 } from "./-components/intro-p3";
+import { buildPageHead, SITE_NAME, SITE_ORIGIN } from "./-functions/seo";
 
 const appPageStyles = sva({
     slots: ["root", "greeting", "greetingText", "greetingCharacter", "icon", "intro"],
@@ -127,17 +128,44 @@ export const Route = createFileRoute("/")({
         // Keep browser cache minimal to avoid stale locale-specific content.
         "Cache-Control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
     }),
-    head: () => ({
-        links: [
-            {
-                rel: "preload",
-                as: "font",
-                type: "font/woff2",
-                href: caveatLatin400Woff2,
-                crossOrigin: "anonymous",
+    head: () => {
+        const seo = buildPageHead({
+            path: "/",
+            locale: getLocale(),
+            title: m["meta.siteTitle"](),
+            description: m["meta.siteDescription"](),
+            jsonLd: {
+                "@context": "https://schema.org",
+                "@graph": [
+                    {
+                        "@type": "WebSite",
+                        name: SITE_NAME,
+                        url: SITE_ORIGIN,
+                    },
+                    {
+                        "@type": "Person",
+                        name: "Nikomaru",
+                        url: SITE_ORIGIN,
+                        sameAs: ["https://github.com/Nlkomaru", "https://x.com/nikomaru0102"],
+                    },
+                ],
             },
-        ],
-    }),
+        });
+
+        return {
+            ...seo,
+            links: [
+                ...seo.links,
+                {
+                    rel: "preload",
+                    as: "font",
+                    type: "font/woff2",
+                    href: caveatLatin400Woff2,
+                    crossOrigin: "anonymous",
+                },
+            ],
+        };
+    },
 });
 
 function AppPage() {
@@ -164,10 +192,10 @@ function AppPage() {
                     decoding="async"
                     fetchPriority="high"
                 />
-                <motion.p className={styles.greetingText} variants={greetingTextMotion} aria-label={greeting}>
+                <motion.h1 className={styles.greetingText} variants={greetingTextMotion} aria-label={greeting}>
                     {renderAnimatedGreetingSegment(m["home.greetingLead"](), "lead", styles.greetingCharacter)}
                     {renderAnimatedGreetingSegment(m["home.greetingName"](), "name", styles.greetingCharacter)}
-                </motion.p>
+                </motion.h1>
             </motion.div>
             <motion.div className={styles.intro} variants={introContainerMotion}>
                 <motion.p lang={locale} variants={introItemMotion}>

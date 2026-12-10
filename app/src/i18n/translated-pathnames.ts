@@ -5,9 +5,7 @@ import type { FileRoutesByTo } from "../routeTree.gen";
 type RouteTo = keyof FileRoutesByTo;
 
 // Translation table for route pathnames.
-type TranslatedPathnames = {
-    [K in RouteTo]: Record<Locale, string>;
-};
+type TranslatedPathnames = Partial<Record<RouteTo, Record<Locale, string>>>;
 
 // Keep pathnames in TanStack Router "to" notation for type safety.
 export const translatedPathnames = {
@@ -15,9 +13,25 @@ export const translatedPathnames = {
         en: "/",
         ja: "/ja",
     },
-    "/slides": {
-        en: "/slides",
-        ja: "/ja/slides",
+    "/about": {
+        en: "/about",
+        ja: "/ja/about",
+    },
+    "/photos": {
+        en: "/photos",
+        ja: "/ja/photos",
+    },
+    "/projects": {
+        en: "/projects",
+        ja: "/ja/projects",
+    },
+    "/projects/$project": {
+        en: "/projects/$project",
+        ja: "/ja/projects/$project",
+    },
+    "/talks": {
+        en: "/talks",
+        ja: "/ja/talks",
     },
     "/slide/$": {
         en: "/slide/$",
@@ -29,21 +43,21 @@ function toUrlPatternPath(pathname: string): string {
     return pathname.replace(/\/\$/g, "/:_splat(.*)?").replace(/\$([A-Za-z0-9_]+)/g, ":$1");
 }
 
-// Convert translated pathnames into Paraglide urlPatterns config.
+// Convert translated pathnames into Paraglide urlPatterns config, placing non-base locales before "en".
 export const urlPatterns = Object.entries(translatedPathnames)
     .map(([pathname, localized]) => ({
         pattern: toUrlPatternPath(pathname),
-        localized: (Object.entries(localized) as Array<[Locale, string]>).map(
-            ([locale, translatedPathname]): [Locale, string] => [locale, toUrlPatternPath(translatedPathname)],
-        ),
+        localized: (Object.entries(localized) as Array<[Locale, string]>)
+            .sort(([a], [b]) => (a === "en" ? 1 : b === "en" ? -1 : 0))
+            .map(([locale, translatedPathname]): [Locale, string] => [locale, toUrlPatternPath(translatedPathname)]),
     }))
     .sort((a, b) => b.pattern.length - a.pattern.length);
 
 const fallbackPattern = {
     pattern: "/:path(.*)?",
     localized: [
-        ["en", "/:path(.*)?"],
         ["ja", "/ja/:path(.*)?"],
+        ["en", "/:path(.*)?"],
     ] as Array<[Locale, string]>,
 };
 

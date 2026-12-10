@@ -1,7 +1,7 @@
 {
     "meta": {
         "siteTitle": "Nikomaru - Full Stack Developer",
-        "siteDescription": "Nikomaruのポートフォリオサイト"
+        "siteDescription": "Webアプリケーション・Minecraftプラグイン・デザインシステムを開発する信州大学の学生エンジニア、Nikomaruのポートフォリオサイト。"
     },
     "home": {
         "greeting": "こんにちは、にこまるです",
@@ -21,6 +21,10 @@
         "image": {
             "figureLabel": "図"
         }
+    },
+    "photos": {
+        "pageTitle": "写真",
+        "metaDescription": "Nikomaruが撮影した写真のギャラリー。"
     },
     "siteFooter": {
         "licenseLead": "特に記載がない限り、このサイトのコンテンツは ",

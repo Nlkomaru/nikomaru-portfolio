@@ -1,7 +1,7 @@
 {
     "meta": {
         "siteTitle": "Nikomaru - Full Stack Developer",
-        "siteDescription": "nikomaru's portfolio site"
+        "siteDescription": "Portfolio of Nikomaru, a computer science student and software developer building web applications, Minecraft plugins, and design systems."
     },
     "home": {
         "greeting": "Hi, I'm\u00A0Nikomaru",
@@ -21,6 +21,10 @@
         "image": {
             "figureLabel": "Figure "
         }
+    },
+    "photos": {
+        "pageTitle": "Photos",
+        "metaDescription": "A curated photo gallery captured by Nikomaru."
     },
     "siteFooter": {
         "licenseLead": "Unless otherwise noted, content on this site is licensed under ",
