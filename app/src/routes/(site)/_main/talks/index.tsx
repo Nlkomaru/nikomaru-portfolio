@@ -5,6 +5,8 @@ import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { sva } from "styled-system/css";
 import { m } from "../../../../paraglide/messages";
+import { getLocale } from "../../../../paraglide/runtime";
+import { buildPageHead } from "../../../-functions/seo";
 import TalksYearGroup from "./-components/talks-year-group";
 import { getSlides } from "./-functions/get-slides";
 import type { Slide } from "./-types/slide";
@@ -125,6 +127,13 @@ const talksYearListMotion = {
 export const Route = createFileRoute("/(site)/_main/talks/")({
     loader: () => getSlides(),
     staleTime: 1000 * 60 * 5,
+    head: () =>
+        buildPageHead({
+            path: "/talks",
+            locale: getLocale(),
+            title: `${m["talks.archiveTitle"]()} | Nikomaru Portfolio`,
+            description: m["talks.archiveDescription"](),
+        }),
     component: SlidesPage,
 });
 

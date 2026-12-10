@@ -134,6 +134,15 @@ export const Route = createRootRoute({
                 crossOrigin: "anonymous",
             },
             {
+                rel: "icon",
+                href: "/favicon.ico",
+                sizes: "any",
+            },
+            {
+                rel: "manifest",
+                href: "/manifest.json",
+            },
+            {
                 rel: "stylesheet",
                 href: appCss,
             },

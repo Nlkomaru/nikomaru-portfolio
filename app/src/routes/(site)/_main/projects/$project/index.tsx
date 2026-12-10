@@ -2,6 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { sva } from "styled-system/css";
 import { getLocale } from "../../../../../paraglide/runtime";
 import { getBlurhashBackground } from "../../../../-functions/blurhash-background";
+import { buildPageHead } from "../../../../-functions/seo";
 import { getProjectMarkdown, isProjectSlug } from "../-functions/get-project-markdown";
 import { parseProjectMarkdown } from "../-functions/parse-project-markdown";
 import { resolveParsedProjectAssets } from "../-functions/resolve-project-content-assets";
@@ -57,53 +58,16 @@ export const Route = createFileRoute("/(site)/_main/projects/$project/")({
 
         const { frontmatter: project } = getLocalizedProject(loaderData.slug);
 
-        return {
-            meta: [
-                {
-                    title: `${project.openGraph.title} - Project | Nikomaru Portfolio`,
-                },
-                {
-                    name: "description",
-                    content: project.openGraph.description,
-                },
-                {
-                    property: "og:type",
-                    content: "article",
-                },
-                {
-                    property: "og:title",
-                    content: project.openGraph.title,
-                },
-                {
-                    property: "og:description",
-                    content: project.openGraph.description,
-                },
-                {
-                    property: "og:image",
-                    content: project.openGraph.image,
-                },
-                {
-                    property: "og:image:alt",
-                    content: project.openGraph.imageAlt,
-                },
-                {
-                    name: "twitter:card",
-                    content: "summary_large_image",
-                },
-                {
-                    name: "twitter:title",
-                    content: project.openGraph.title,
-                },
-                {
-                    name: "twitter:description",
-                    content: project.openGraph.description,
-                },
-                {
-                    name: "twitter:image",
-                    content: project.openGraph.image,
-                },
-            ],
-        };
+        return buildPageHead({
+            path: `/projects/${encodeURIComponent(loaderData.slug)}`,
+            locale: getLocale(),
+            title: `${project.openGraph.title} - Project | Nikomaru Portfolio`,
+            ogTitle: project.openGraph.title,
+            description: project.openGraph.description,
+            ogType: "article",
+            ogImage: project.openGraph.image,
+            ogImageAlt: project.openGraph.imageAlt,
+        });
     },
     component: ProjectDetailPage,
 });

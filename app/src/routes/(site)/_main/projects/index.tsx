@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { sva } from "styled-system/css";
 import { m } from "../../../../paraglide/messages";
+import { getLocale } from "../../../../paraglide/runtime";
+import { buildPageHead } from "../../../-functions/seo";
 import ProjectGallery from "./-components/project-gallery";
 import ProjectsHeader from "./-components/projects-header";
 import chlorophyllImageSrc from "./-content/Chlorophyll/assets/components-showcase.avif?url";
@@ -103,17 +105,13 @@ const projectsPageStyles = sva({
 });
 
 export const Route = createFileRoute("/(site)/_main/projects/")({
-    head: () => ({
-        meta: [
-            {
-                title: `${m["projects.archiveTitle"]()} | Nikomaru Portfolio`,
-            },
-            {
-                name: "description",
-                content: m["projects.archiveDescription"](),
-            },
-        ],
-    }),
+    head: () =>
+        buildPageHead({
+            path: "/projects",
+            locale: getLocale(),
+            title: `${m["projects.archiveTitle"]()} | Nikomaru Portfolio`,
+            description: m["projects.archiveDescription"](),
+        }),
     component: ProjectsPage,
 });
 
