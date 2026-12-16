@@ -26,7 +26,7 @@ jobs:
         runs-on: ubuntu-latest
         name: Check
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
 
             - uses: voidzero-dev/setup-vp@v1.22.1
               with:
@@ -73,7 +73,7 @@ jobs:
             branch_version_id: ${{ steps.upload.outputs.branch_version_id }}
             short_sha: ${{ steps.upload.outputs.short_sha }}
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
 
             - name: Load Preview Secrets
               uses: nlkomaru/secret-manager@v2
@@ -143,7 +143,7 @@ jobs:
             branch_version_url: ${{ steps.upload.outputs.branch_version_url }}
             branch_version_id: ${{ steps.upload.outputs.branch_version_id }}
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
 
             - name: Load Preview Secrets
               uses: nlkomaru/secret-manager@v2
@@ -208,7 +208,7 @@ jobs:
         runs-on: ubuntu-latest
         name: Comment Preview URLs
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
 
             - name: Download test result
               continue-on-error: true
