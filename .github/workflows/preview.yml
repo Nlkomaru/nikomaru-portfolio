@@ -19,10 +19,11 @@ env:
 jobs:
     check:
         if: >-
-            (github.event_name == 'pull_request'
-              && github.event.pull_request.head.repo.full_name == github.repository
-              && github.actor != 'dependabot[bot]')
-            || github.event_name == 'workflow_dispatch'
+            github.event_name == 'workflow_dispatch'
+            || (github.event_name == 'pull_request'
+                && github.event.pull_request.head.repo.full_name == github.repository
+                && github.actor != 'dependabot[bot]'
+                && github.event.pull_request.user.login != 'dependabot[bot]')
         runs-on: ubuntu-latest
         name: Check
         steps:
@@ -63,6 +64,12 @@ jobs:
                   if-no-files-found: ignore
 
     deploy-app-preview:
+        if: >-
+            github.event_name == 'workflow_dispatch'
+            || (github.event_name == 'pull_request'
+                && github.event.pull_request.head.repo.full_name == github.repository
+                && github.actor != 'dependabot[bot]'
+                && github.event.pull_request.user.login != 'dependabot[bot]')
         needs: check
         runs-on: ubuntu-latest
         name: Deploy App Preview
@@ -134,6 +141,12 @@ jobs:
                   echo "short_sha=${short_sha}" >> "$GITHUB_OUTPUT"
 
     deploy-storybook-preview:
+        if: >-
+            github.event_name == 'workflow_dispatch'
+            || (github.event_name == 'pull_request'
+                && github.event.pull_request.head.repo.full_name == github.repository
+                && github.actor != 'dependabot[bot]'
+                && github.event.pull_request.user.login != 'dependabot[bot]')
         needs: check
         runs-on: ubuntu-latest
         name: Deploy Storybook Preview
