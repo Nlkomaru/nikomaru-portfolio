@@ -3,7 +3,7 @@ packages:
     - storybook
 
 overrides:
-    vite: npm:@voidzero-dev/vite-plus-core@1.6.0
+    vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
     playwright: ^1.65.1
     playwright-core: ^1.65.1
 

@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 
 const storybookDir = resolve(import.meta.dirname, "..");
 const staticDir = resolve(storybookDir, "storybook-static");
-const outputDir = resolve(storybookDir, ".cloudflare/output/v0");
+const outputDir = resolve(storybookDir, ".cloudflare/output/v1");
 const workerDir = resolve(outputDir, "workers/default");
 const assetsDir = resolve(workerDir, "assets");
 
