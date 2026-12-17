@@ -45,7 +45,7 @@ jobs:
                   HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
                   HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
                   REQUIRED_WORKFLOWS: "CI"
-                  ALLOW_MAJOR: "true"
+                  ALLOW_MAJOR: "false"
               run: |
                   set -euo pipefail
 
