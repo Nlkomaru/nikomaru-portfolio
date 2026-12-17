@@ -42,7 +42,7 @@
         "yaml": "^2.9.1"
     },
     "devDependencies": {
-        "@pandacss/dev": "^1.12.3",
+        "@pandacss/dev": "^2.7.0",
         "@tanstack/devtools-vite": "^0.8.7",
         "@testing-library/dom": "^10.4.2",
         "@testing-library/react": "^16.3.3",
