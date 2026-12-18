@@ -336,8 +336,8 @@ importers:
         specifier: ^10.6.8
         version: 10.6.10(storybook@11.0.5(@types/react@19.3.4)(prettier@3.10.1)(react@19.3.1))
       '@storybook/addon-designs':
-        specifier: ^11.1.4
-        version: 11.1.4(@storybook/addon-docs@10.6.8(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(storybook@11.0.5(@types/react@19.3.4)(prettier@3.10.1)(react@19.3.1)))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.5(@types/react@19.3.4)(prettier@3.10.1)(react@19.3.1))
+        specifier: ^13.0.0
+        version: 13.0.0(@storybook/addon-docs@10.6.8(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(storybook@11.0.5(@types/react@19.3.4)(prettier@3.10.1)(react@19.3.1)))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.5(@types/react@19.3.4)(prettier@3.10.1)(react@19.3.1))
       '@storybook/addon-docs':
         specifier: ^10.6.8
         version: 10.6.8(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(storybook@11.0.5(@types/react@19.3.4)(prettier@3.10.1)(react@19.3.1))
@@ -2924,13 +2924,13 @@ packages:
     peerDependencies:
       storybook: ^10.6.10
 
-  '@storybook/addon-designs@11.1.4':
-    resolution: {integrity: sha512-4NWq8iiCbAODyfbMXKlOmMcz+xLcfIKzxC0UMdWq2M4W9SkTwzX7qr/m+2+a0dqddAaZvOZ9zfIrZa5suHC1ow==}
+  '@storybook/addon-designs@13.0.0':
+    resolution: {integrity: sha512-pAXOS66OEwM0U0eIFUtd1P0eNlXJ10jyuqOZh3YEyrK0CecTEMcD4BSlD/XUlDBFvv4isAo9ieg/Q2QooT4pug==}
     peerDependencies:
-      '@storybook/addon-docs': ^0.0.0-0 || ^10.0.0 || ^10.0.0-0 || ^10.1.0-0 || ^10.2.0-0 || ^10.5.0-0 || ^10.6.0-0
+      '@storybook/addon-docs': ^0.0.0-0 || ^11.0.0-0 || ^11.1.0-0 || ^11.2.0-0 || ^11.5.0-0 || ^11.6.0-0
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
       react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-      storybook: ^0.0.0-0 || ^10.0.0 || ^10.0.0-0 || ^10.1.0-0 || ^10.2.0-0 || ^10.5.0-0 || ^10.6.0-0
+      storybook: ^0.0.0-0 || ^11.0.0-0 || ^11.1.0-0 || ^11.2.0-0 || ^11.5.0-0 || ^11.6.0-0
     peerDependenciesMeta:
       '@storybook/addon-docs':
         optional: true
@@ -10577,7 +10577,7 @@ snapshots:
       axe-core: 4.14.1
       storybook: 11.0.5(@types/react@19.3.4)(prettier@3.10.1)(react@19.3.1)
 
-  '@storybook/addon-designs@11.1.4(@storybook/addon-docs@10.6.8(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(storybook@11.0.5(@types/react@19.3.4)(prettier@3.10.1)(react@19.3.1)))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.5(@types/react@19.3.4)(prettier@3.10.1)(react@19.3.1))':
+  '@storybook/addon-designs@13.0.0(@storybook/addon-docs@10.6.8(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(storybook@11.0.5(@types/react@19.3.4)(prettier@3.10.1)(react@19.3.1)))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.5(@types/react@19.3.4)(prettier@3.10.1)(react@19.3.1))':
     dependencies:
       '@figspec/react': 2.0.1(@types/react@19.3.4)(react@19.3.1)
       storybook: 11.0.5(@types/react@19.3.4)(prettier@3.10.1)(react@19.3.1)
