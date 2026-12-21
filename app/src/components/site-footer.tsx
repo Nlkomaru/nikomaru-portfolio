@@ -1,4 +1,4 @@
-import { Github, Instagram, Twitter } from "lucide-react";
+import { Github, Instagram, Twitter } from "./brand-icons";
 import { sva } from "styled-system/css";
 import { m } from "../paraglide/messages";
 
