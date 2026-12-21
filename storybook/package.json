@@ -46,7 +46,7 @@
         "globals": "^17.15.0",
         "http-server": "^14.1.1",
         "playwright": "^1.66.1",
-        "storybook": "^10.6.8",
+        "storybook": "^11.0.7",
         "storybook-addon-designs": "^6.3.1",
         "storybook-design-token": "^5.0.0",
         "typescript": "^7.1.2",
