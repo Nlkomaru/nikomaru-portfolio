@@ -1,4 +1,5 @@
-import { Activity, Calendar, FileText, Github, Info, Layers, type LucideIcon, UserRound } from "lucide-react";
+import { Activity, Calendar, FileText, Info, Layers, type LucideIcon, UserRound } from "lucide-react";
+import { Github } from "@/components/brand-icons";
 import { sva } from "styled-system/css";
 import type { ProjectMetaItem } from "../../-types/project";
 
