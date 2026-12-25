@@ -2,6 +2,32 @@
     "version": 1,
     "processingFingerprint": "97914784c2a1f933a3930c24d3b70fd8e18c7308d46f123536a2444c0d5fcb91",
     "photos": {
+        "01a2acc5-ac3a-778a-8d11-ee3e0fee54da": {
+            "kind": "original",
+            "revision": [
+                "978a0d11ee3e0fee54da3ce24e6699c4fe768dd75d4eb96a3e9f8b87d817afc6",
+                974671,
+                1798196677159
+            ],
+            "sha256": "5213fdfc02b3c175e48915bf71f2e127cecddd595d7ed9fbdfc19adf574ef0ca",
+            "byteSize": 162571,
+            "width": 1707,
+            "height": 2560,
+            "blurhash": "LAD8,w}?5Soz-.^h=sWV0z%L^NRj"
+        },
+        "01a2acb4-a786-7b7f-ad55-b5e1e6758478": {
+            "kind": "original",
+            "revision": [
+                "ab7fed55b5e1e6758478f9573b3a1ca98b8a9c3ad994ddd996f69e6c67f02c63",
+                573979,
+                1798196673801
+            ],
+            "sha256": "58321d987a79d41d28a2f09b32630bf52b413027c8dc282e14e3007869cab18d",
+            "byteSize": 193473,
+            "width": 2560,
+            "height": 1707,
+            "blurhash": "LADSq0xa58_44oD*V=D$4nRix]xa"
+        },
         "01a1e375-86eb-7d9c-a166-d07692a759ac": {
             "kind": "development",
             "revision": [
