@@ -126,10 +126,10 @@ export const pinInputSlotRecipe = defineSlotRecipe({
                     spaceX: "-1px",
                 },
                 input: {
-                    _notFirst: {
+                    "&:not(:first-child)": {
                         borderStartRadius: "0",
                     },
-                    _notLast: {
+                    "&:not(:last-child)": {
                         borderEndRadius: "0",
                     },
                     _focusVisible: {

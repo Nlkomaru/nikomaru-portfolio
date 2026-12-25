@@ -271,6 +271,9 @@ importers:
       '@pandacss/dev':
         specifier: ^2.8.0
         version: 2.8.0(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.3)(postcss@8.5.35)
+      '@pandacss/preset-base':
+        specifier: ^2.8.0
+        version: 2.8.0
       '@tanstack/devtools-vite':
         specifier: ^0.8.8
         version: 0.8.8(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.3)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.27.7)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(typescript@7.1.2)(yaml@2.9.1))
@@ -329,6 +332,9 @@ importers:
       '@pandacss/dev':
         specifier: ^2.8.0
         version: 2.8.0(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.3)(postcss@8.5.35)
+      '@pandacss/preset-base':
+        specifier: ^2.8.0
+        version: 2.8.0
       '@playwright/test':
         specifier: ^1.66.1
         version: 1.66.1
@@ -2490,6 +2496,10 @@ packages:
     engines: {node: '>=22'}
     peerDependencies:
       postcss: '>=8'
+
+  '@pandacss/preset-base@2.8.0':
+    resolution: {integrity: sha512-jWj83ZgW4e0nGvrXPqradV6cy0HL1Ii8OAMCa9xR10u/0FMZsjobN2aH4wXJ3NPmKKOCl8BGQuYD1SfQi8Ynpw==}
+    engines: {node: '>=22'}
 
   '@pandacss/types@2.8.0':
     resolution: {integrity: sha512-rrNT1XbfAX9PCZJ7+Z1Tyz1+hJC94frwelDwBOfQaJIkZXMxICquuzx9c8M2Ayw14YayMH6ZSPieUrSLJATA3g==}
@@ -9972,6 +9982,10 @@ snapshots:
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
+
+  '@pandacss/preset-base@2.8.0':
+    dependencies:
+      '@pandacss/types': 2.8.0
 
   '@pandacss/types@2.8.0': {}
 

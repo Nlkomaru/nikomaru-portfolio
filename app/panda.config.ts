@@ -14,6 +14,7 @@ const { container: _containerRecipe, ...pandaRecipes } = recipes;
 
 export default defineConfig({
     globalCss,
+    presets: ["@pandacss/preset-base"],
     preflight: true,
     include: ["./src/**/*.{js,jsx,ts,tsx}", "../storybook/stories/**/*.{js,jsx,ts,tsx}"],
     exclude: ["./src/routeTree.gen.ts"],

@@ -232,8 +232,8 @@ export const tabsSlotRecipe = defineSlotRecipe({
                     _horizontal: {
                         borderTopRadius: "var(--tabs-trigger-radius)",
                         marginBottom: "var(--line-offset)",
-                        marginEnd: {
-                            _notLast: "var(--line-offset)",
+                        "&:not(:last-child)": {
+                            marginEnd: "var(--line-offset)",
                         },
                         _selected: {
                             borderColor: "border",
@@ -243,8 +243,8 @@ export const tabsSlotRecipe = defineSlotRecipe({
                     _vertical: {
                         borderStartRadius: "var(--tabs-trigger-radius)",
                         marginEnd: "var(--line-offset)",
-                        marginBottom: {
-                            _notLast: "var(--line-offset)",
+                        "&:not(:last-child)": {
+                            marginBottom: "var(--line-offset)",
                         },
                         _selected: {
                             borderColor: "border",
