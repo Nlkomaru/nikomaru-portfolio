@@ -1,6 +1,28 @@
 {
     "photos": [
         {
+            "id": "01a2acc5-ac3a-778a-8d11-ee3e0fee54da",
+            "album": "2026-12-25",
+            "src": "/photos/01a2acc5-ac3a-778a-8d11-ee3e0fee54da.avif",
+            "alt": "Photo taken on 2026-12-25 — Original",
+            "cameraLabel": "SONY ILCE-7C",
+            "lensLabel": "28-70mm F2.8 DG DN | Contemporary 021",
+            "width": 1707,
+            "height": 2560,
+            "blurhash": "LAD8,w}?5Soz-.^h=sWV0z%L^NRj"
+        },
+        {
+            "id": "01a2acb4-a786-7b7f-ad55-b5e1e6758478",
+            "album": "2026-12-25",
+            "src": "/photos/01a2acb4-a786-7b7f-ad55-b5e1e6758478.avif",
+            "alt": "Photo taken on 2026-12-25 — Original",
+            "cameraLabel": "SONY ILCE-7C",
+            "lensLabel": "28-70mm F2.8 DG DN | Contemporary 021",
+            "width": 2560,
+            "height": 1707,
+            "blurhash": "LADSq0xa58_44oD*V=D$4nRix]xa"
+        },
+        {
             "id": "01a1e375-86eb-7d9c-a166-d07692a759ac",
             "album": "2026-11-16",
             "src": "/photos/01a1e375-86eb-7d9c-a166-d07692a759ac.avif",
