@@ -25,7 +25,7 @@
         "@pandacss/dev": "^2.8.0",
         "@pandacss/preset-base": "^2.8.0",
         "@playwright/test": "^1.66.1",
-        "@storybook/addon-a11y": "^10.6.8",
+        "@storybook/addon-a11y": "^11.1.0",
         "@storybook/addon-designs": "^11.1.4",
         "@storybook/addon-docs": "^10.6.8",
         "@storybook/addon-onboarding": "^10.6.8",
