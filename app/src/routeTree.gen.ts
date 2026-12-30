@@ -9,38 +9,40 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as siteMainRouteImport } from './routes/(site)/_main'
-import { Route as siteMainTalksIndexRouteImport } from './routes/(site)/_main/talks/index'
-import { Route as siteMainProjectsIndexRouteImport } from './routes/(site)/_main/projects/index'
-import { Route as siteMainPhotosIndexRouteImport } from './routes/(site)/_main/photos/index'
 import { Route as siteMainAboutIndexRouteImport } from './routes/(site)/_main/about/index'
+import { Route as siteMainPhotosIndexRouteImport } from './routes/(site)/_main/photos/index'
+import { Route as siteMainProjectsIndexRouteImport } from './routes/(site)/_main/projects/index'
 import { Route as siteMainSlideSplatRouteImport } from './routes/(site)/_main/slide/$'
+import { Route as siteMainTalksIndexRouteImport } from './routes/(site)/_main/talks/index'
+import { Route as siteMainBlogSlugIndexRouteImport } from './routes/(site)/_main/blog/$slug/index'
 import { Route as siteMainProjectsProjectIndexRouteImport } from './routes/(site)/_main/projects/$project/index'
 
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const siteMainRoute = siteMainRouteImport.update({
   id: '/(site)/_main',
   getParentRoute: () => rootRouteImport,
 } as any)
-const siteMainTalksIndexRoute = siteMainTalksIndexRouteImport.update({
-  id: '/talks/',
-  path: '/talks/',
-  getParentRoute: () => siteMainRoute,
-} as any)
-const siteMainProjectsIndexRoute = siteMainProjectsIndexRouteImport.update({
-  id: '/projects/',
-  path: '/projects/',
+const siteMainAboutIndexRoute = siteMainAboutIndexRouteImport.update({
+  id: '/about/',
+  path: '/about/',
   getParentRoute: () => siteMainRoute,
 } as any)
 const siteMainPhotosIndexRoute = siteMainPhotosIndexRouteImport.update({
@@ -48,14 +50,24 @@ const siteMainPhotosIndexRoute = siteMainPhotosIndexRouteImport.update({
   path: '/photos/',
   getParentRoute: () => siteMainRoute,
 } as any)
-const siteMainAboutIndexRoute = siteMainAboutIndexRouteImport.update({
-  id: '/about/',
-  path: '/about/',
+const siteMainProjectsIndexRoute = siteMainProjectsIndexRouteImport.update({
+  id: '/projects/',
+  path: '/projects/',
   getParentRoute: () => siteMainRoute,
 } as any)
 const siteMainSlideSplatRoute = siteMainSlideSplatRouteImport.update({
   id: '/slide/$',
   path: '/slide/$',
+  getParentRoute: () => siteMainRoute,
+} as any)
+const siteMainTalksIndexRoute = siteMainTalksIndexRouteImport.update({
+  id: '/talks/',
+  path: '/talks/',
+  getParentRoute: () => siteMainRoute,
+} as any)
+const siteMainBlogSlugIndexRoute = siteMainBlogSlugIndexRouteImport.update({
+  id: '/blog/$slug/',
+  path: '/blog/$slug/',
   getParentRoute: () => siteMainRoute,
 } as any)
 const siteMainProjectsProjectIndexRoute =
@@ -67,27 +79,32 @@ const siteMainProjectsProjectIndexRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/slide/$': typeof siteMainSlideSplatRoute
   '/about/': typeof siteMainAboutIndexRoute
   '/photos/': typeof siteMainPhotosIndexRoute
   '/projects/': typeof siteMainProjectsIndexRoute
   '/talks/': typeof siteMainTalksIndexRoute
+  '/blog/$slug/': typeof siteMainBlogSlugIndexRoute
   '/projects/$project/': typeof siteMainProjectsProjectIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/slide/$': typeof siteMainSlideSplatRoute
   '/about': typeof siteMainAboutIndexRoute
   '/photos': typeof siteMainPhotosIndexRoute
   '/projects': typeof siteMainProjectsIndexRoute
   '/talks': typeof siteMainTalksIndexRoute
+  '/blog/$slug': typeof siteMainBlogSlugIndexRoute
   '/projects/$project': typeof siteMainProjectsProjectIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/(site)/_main': typeof siteMainRouteWithChildren
   '/(site)/_main/slide/$': typeof siteMainSlideSplatRoute
@@ -95,32 +112,38 @@ export interface FileRoutesById {
   '/(site)/_main/photos/': typeof siteMainPhotosIndexRoute
   '/(site)/_main/projects/': typeof siteMainProjectsIndexRoute
   '/(site)/_main/talks/': typeof siteMainTalksIndexRoute
+  '/(site)/_main/blog/$slug/': typeof siteMainBlogSlugIndexRoute
   '/(site)/_main/projects/$project/': typeof siteMainProjectsProjectIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/llms.txt'
     | '/sitemap.xml'
     | '/slide/$'
     | '/about/'
     | '/photos/'
     | '/projects/'
     | '/talks/'
+    | '/blog/$slug/'
     | '/projects/$project/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/llms.txt'
     | '/sitemap.xml'
     | '/slide/$'
     | '/about'
     | '/photos'
     | '/projects'
     | '/talks'
+    | '/blog/$slug'
     | '/projects/$project'
   id:
     | '__root__'
     | '/'
+    | '/llms.txt'
     | '/sitemap.xml'
     | '/(site)/_main'
     | '/(site)/_main/slide/$'
@@ -128,24 +151,19 @@ export interface FileRouteTypes {
     | '/(site)/_main/photos/'
     | '/(site)/_main/projects/'
     | '/(site)/_main/talks/'
+    | '/(site)/_main/blog/$slug/'
     | '/(site)/_main/projects/$project/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   siteMainRoute: typeof siteMainRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
@@ -153,25 +171,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/(site)/_main': {
       id: '/(site)/_main'
       path: ''
-      fullPath: ''
+      fullPath: '/'
       preLoaderRoute: typeof siteMainRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(site)/_main/talks/': {
-      id: '/(site)/_main/talks/'
-      path: '/talks'
-      fullPath: '/talks/'
-      preLoaderRoute: typeof siteMainTalksIndexRouteImport
-      parentRoute: typeof siteMainRoute
-    }
-    '/(site)/_main/projects/': {
-      id: '/(site)/_main/projects/'
-      path: '/projects'
-      fullPath: '/projects/'
-      preLoaderRoute: typeof siteMainProjectsIndexRouteImport
+    '/(site)/_main/about/': {
+      id: '/(site)/_main/about/'
+      path: '/about'
+      fullPath: '/about/'
+      preLoaderRoute: typeof siteMainAboutIndexRouteImport
       parentRoute: typeof siteMainRoute
     }
     '/(site)/_main/photos/': {
@@ -181,11 +206,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof siteMainPhotosIndexRouteImport
       parentRoute: typeof siteMainRoute
     }
-    '/(site)/_main/about/': {
-      id: '/(site)/_main/about/'
-      path: '/about'
-      fullPath: '/about/'
-      preLoaderRoute: typeof siteMainAboutIndexRouteImport
+    '/(site)/_main/projects/': {
+      id: '/(site)/_main/projects/'
+      path: '/projects'
+      fullPath: '/projects/'
+      preLoaderRoute: typeof siteMainProjectsIndexRouteImport
       parentRoute: typeof siteMainRoute
     }
     '/(site)/_main/slide/$': {
@@ -193,6 +218,20 @@ declare module '@tanstack/react-router' {
       path: '/slide/$'
       fullPath: '/slide/$'
       preLoaderRoute: typeof siteMainSlideSplatRouteImport
+      parentRoute: typeof siteMainRoute
+    }
+    '/(site)/_main/talks/': {
+      id: '/(site)/_main/talks/'
+      path: '/talks'
+      fullPath: '/talks/'
+      preLoaderRoute: typeof siteMainTalksIndexRouteImport
+      parentRoute: typeof siteMainRoute
+    }
+    '/(site)/_main/blog/$slug/': {
+      id: '/(site)/_main/blog/$slug/'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug/'
+      preLoaderRoute: typeof siteMainBlogSlugIndexRouteImport
       parentRoute: typeof siteMainRoute
     }
     '/(site)/_main/projects/$project/': {
@@ -211,6 +250,7 @@ interface siteMainRouteChildren {
   siteMainPhotosIndexRoute: typeof siteMainPhotosIndexRoute
   siteMainProjectsIndexRoute: typeof siteMainProjectsIndexRoute
   siteMainTalksIndexRoute: typeof siteMainTalksIndexRoute
+  siteMainBlogSlugIndexRoute: typeof siteMainBlogSlugIndexRoute
   siteMainProjectsProjectIndexRoute: typeof siteMainProjectsProjectIndexRoute
 }
 
@@ -220,6 +260,7 @@ const siteMainRouteChildren: siteMainRouteChildren = {
   siteMainPhotosIndexRoute: siteMainPhotosIndexRoute,
   siteMainProjectsIndexRoute: siteMainProjectsIndexRoute,
   siteMainTalksIndexRoute: siteMainTalksIndexRoute,
+  siteMainBlogSlugIndexRoute: siteMainBlogSlugIndexRoute,
   siteMainProjectsProjectIndexRoute: siteMainProjectsProjectIndexRoute,
 }
 
@@ -229,6 +270,7 @@ const siteMainRouteWithChildren = siteMainRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   siteMainRoute: siteMainRouteWithChildren,
 }

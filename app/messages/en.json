@@ -10,9 +10,25 @@
         "introP1": "I'm currently a fourth-year Computer Science student in the Faculty of Engineering at Shinshu University. I mainly work with Kotlin, TypeScript, and React, building Minecraft plugins and web applications."
     },
     "talks": {
-        "archiveTitle": "Presentation history",
-        "archiveDescription": "A record of the decks I've shared — presentation archive.",
-        "searchPlaceholder": "Search archive..."
+        "archiveTitle": "Talks & Writing",
+        "archiveDescription": "A record of presentation decks and blog posts.",
+        "searchPlaceholder": "Search archive...",
+        "filterAll": "All",
+        "filterSlides": "Slides",
+        "filterBlog": "Blog",
+        "blogBadge": "Blog",
+        "graphAriaLabel": "Related slides and blog posts graph",
+        "legendSlides": "Slides",
+        "legendBlog": "Blog"
+    },
+    "blog": {
+        "backToArchive": "Back to archive",
+        "referencesHeading": "References",
+        "relatedHeading": "Related posts",
+        "citationHeading": "Cite this post",
+        "copy": "Copy",
+        "copied": "Copied",
+        "copyFailed": "Copy failed"
     },
     "projects": {
         "archiveTitle": "Projects",

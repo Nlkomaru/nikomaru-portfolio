@@ -25,6 +25,7 @@ const supportedPaths = [
     "/",
     "/slides",
     "/talks",
+    "/blog/$slug",
     "/about",
     "/contact",
     "/projects",

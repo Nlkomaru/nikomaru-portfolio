@@ -10,9 +10,25 @@
         "introP1": "現在、信州大学工学部の4年生で、コンピュータサイエンスを専攻しています。Kotlin、TypeScript、Reactを中心に、Minecraftのプラグイン開発やWebアプリケーションの開発に取り組んでいます。"
     },
     "talks": {
-        "archiveTitle": "発表の記録",
-        "archiveDescription": "これまでに登壇したLT会やカンファレンスでのスライドなど",
-        "searchPlaceholder": "アーカイブを検索..."
+        "archiveTitle": "発表と記事の記録",
+        "archiveDescription": "これまでに登壇したLT会・カンファレンスでのスライドとブログ記事",
+        "searchPlaceholder": "アーカイブを検索...",
+        "filterAll": "すべて",
+        "filterSlides": "スライド",
+        "filterBlog": "ブログ",
+        "blogBadge": "Blog",
+        "graphAriaLabel": "スライドとブログの関連グラフ",
+        "legendSlides": "スライド",
+        "legendBlog": "ブログ"
+    },
+    "blog": {
+        "backToArchive": "一覧に戻る",
+        "referencesHeading": "参考文献",
+        "relatedHeading": "関連記事",
+        "citationHeading": "この記事を引用",
+        "copy": "コピー",
+        "copied": "コピーしました",
+        "copyFailed": "コピーできませんでした"
     },
     "projects": {
         "archiveTitle": "プロジェクト一覧",

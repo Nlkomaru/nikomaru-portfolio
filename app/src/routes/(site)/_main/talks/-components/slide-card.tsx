@@ -17,6 +17,16 @@ const slideCardStyles = sva({
             px: { base: "1", md: "2" },
             borderTopWidth: "1px",
             borderColor: "border.muted",
+            transition: "background-color 0.2s ease",
+            "&[data-highlighted='true']": {
+                bg: "bg.subtle",
+            },
+            "&[data-related='true']": {
+                bg: "red.50/50",
+                _dark: {
+                    bg: "red.950/25",
+                },
+            },
         },
         main: {
             display: "flex",
@@ -55,6 +65,9 @@ interface SlideCardProps {
     slide: Slide;
     // 年内のインデックス（00始まり、2桁ゼロ詰めで表示）
     index: number;
+    isHighlighted?: boolean;
+    isRelated?: boolean;
+    onHoverChange?: (active: boolean) => void;
 }
 
 // 短い「FEB 12」形式の日付ラベルを生成する。プレゼン日が無ければ最終更新日を使う。
@@ -77,7 +90,7 @@ function formatMeta(slide: Slide): string {
     return `${slide.pageCount}P`;
 }
 
-export default function SlideCard({ slide, index }: SlideCardProps) {
+export default function SlideCard({ slide, index, isHighlighted, isRelated, onHoverChange }: SlideCardProps) {
     const styles = slideCardStyles();
     const rootRef = useRef<HTMLDivElement | null>(null);
     const [ready, setReady] = useState(!slide.thumbnailImage);
@@ -92,6 +105,12 @@ export default function SlideCard({ slide, index }: SlideCardProps) {
         <motion.div
             ref={rootRef}
             className={`group ${styles.root}`}
+            data-highlighted={isHighlighted || undefined}
+            data-related={isRelated || undefined}
+            onMouseEnter={() => onHoverChange?.(true)}
+            onMouseLeave={() => onHoverChange?.(false)}
+            onFocus={() => onHoverChange?.(true)}
+            onBlur={() => onHoverChange?.(false)}
             variants={slideCardMotion}
             initial="hidden"
             animate={ready && inView ? "show" : "hidden"}

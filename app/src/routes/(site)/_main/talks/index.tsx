@@ -4,23 +4,31 @@ import { Search } from "lucide-react";
 import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { sva } from "styled-system/css";
+import { BLOG_INTEGRATION_ENABLED } from "@/config/blog-integration";
 import { m } from "../../../../paraglide/messages";
 import { getLocale } from "../../../../paraglide/runtime";
+import { blogDateSortKey, type BlogPostSummary } from "@/routes/-functions/blog";
+import { getBlogEmbeddings, getBlogPosts } from "@/routes/-functions/blog-server";
 import { buildPageHead } from "../../../-functions/seo";
-import TalksYearGroup from "./-components/talks-year-group";
-import { getSlides } from "./-functions/get-slides";
+import TalksGraph from "./-components/talks-graph";
+import TalksYearGroup, { type ArchiveEntry } from "./-components/talks-year-group";
+import { getSlideEmbeddings, getSlides } from "./-functions/get-slides";
+import { buildUnifiedTalksGraph, type UnifiedTalksGraph } from "./-functions/talks-graph";
 import type { Slide } from "./-types/slide";
 
-// Figma「Presentation history」アーカイブ画面のレイアウト定義。
+type ArchiveFilter = "all" | "slides" | "blog";
+
 const talksPageStyles = sva({
     slots: [
         "root",
         "container",
         "header",
-        "headerEyebrow",
         "headerTitle",
         "headerDescription",
         "controls",
+        "controlsLeft",
+        "tabs",
+        "tab",
         "controlsCount",
         "searchIcon",
         "yearList",
@@ -29,7 +37,6 @@ const talksPageStyles = sva({
     base: {
         root: {
             w: "full",
-            // レイアウト移行後も本文の最小高さを従来どおり確保する（flex: 1 + minH: 0 だと basis 0 気味に潰れて見えることがある）。
             minH: { base: "calc(100dvh - 3.5rem)", md: "100dvh" },
             flexGrow: 1,
             display: "flex",
@@ -62,6 +69,7 @@ const talksPageStyles = sva({
         },
         controls: {
             display: "flex",
+            flexWrap: "wrap",
             alignItems: "center",
             justifyContent: "space-between",
             gap: "4",
@@ -69,7 +77,46 @@ const talksPageStyles = sva({
             borderBottomWidth: "1px",
             borderColor: "border",
         },
+        controlsLeft: {
+            display: "flex",
+            alignItems: "center",
+            gap: { base: "4", md: "6" },
+        },
+        tabs: {
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "4",
+        },
+        tab: {
+            appearance: "none",
+            border: 0,
+            bg: "transparent",
+            cursor: "pointer",
+            fontFamily: "mono",
+            fontSize: "xs",
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            color: "fg.muted",
+            py: "2.5",
+            borderBottomWidth: "2px",
+            borderBottomColor: "transparent",
+            mb: "-1px",
+            transition: "color 0.2s ease, border-color 0.2s ease",
+            _hover: {
+                color: "fg.subtle",
+            },
+            "&[data-active='true']": {
+                color: "fg.subtle",
+                borderBottomColor: "red.600",
+            },
+            _focusVisible: {
+                outline: "2px solid",
+                outlineColor: "colorPalette.focusRing",
+                outlineOffset: "2px",
+            },
+        },
         controlsCount: {
+            display: { base: "none", sm: "inline" },
             color: "fg.muted",
             fontFamily: "mono",
             fontSize: "xs",
@@ -125,7 +172,22 @@ const talksYearListMotion = {
 };
 
 export const Route = createFileRoute("/(site)/_main/talks/")({
-    loader: () => getSlides(),
+    loader: async () => {
+        const [slides, blogPosts, slideEmbeddings, blogEmbeddings] = await Promise.all([
+            getSlides(),
+            getBlogPosts(),
+            getSlideEmbeddings(),
+            getBlogEmbeddings(),
+        ]);
+        const publicSlides = slides.filter((slide) => slide.type === "public");
+        const graph = buildUnifiedTalksGraph({
+            slides: publicSlides,
+            blogPosts: BLOG_INTEGRATION_ENABLED ? blogPosts : [],
+            slideEmbeddings,
+            blogEmbeddings: BLOG_INTEGRATION_ENABLED ? blogEmbeddings : {},
+        });
+        return { slides, blogPosts, graph };
+    },
     staleTime: 1000 * 60 * 5,
     head: () =>
         buildPageHead({
@@ -137,59 +199,104 @@ export const Route = createFileRoute("/(site)/_main/talks/")({
     component: SlidesPage,
 });
 
-// スライドからグルーピング用の年を取り出す（プレゼン日 > 最終更新日の優先順）。
-function pickYear(slide: Slide): number {
-    const raw = slide.presentationDate ?? slide.lastUpdate;
-    if (!raw) {
-        return new Date().getFullYear();
-    }
+function pickYear(raw: string | null | undefined): number {
+    if (!raw) return new Date().getFullYear();
     const date = new Date(raw);
-    if (Number.isNaN(date.getTime())) {
-        return new Date().getFullYear();
-    }
-    return date.getFullYear();
+    return Number.isNaN(date.getTime()) ? new Date().getFullYear() : date.getFullYear();
 }
 
-// 全件を年ごとにグルーピングする。並びは新しい年が先頭に来るように降順で返す。
-function groupByYear(slides: Slide[]): Array<{ year: number; items: Slide[] }> {
-    const buckets = new Map<number, Slide[]>();
-    for (const slide of slides) {
-        const year = pickYear(slide);
+function groupByYear(entries: ArchiveEntry[]): Array<{ year: number; items: ArchiveEntry[] }> {
+    const buckets = new Map<number, ArchiveEntry[]>();
+    for (const entry of entries) {
+        const year = pickYear(entry.sortDate);
         const list = buckets.get(year) ?? [];
-        list.push(slide);
+        list.push(entry);
         buckets.set(year, list);
     }
     return Array.from(buckets.entries())
-        .map(([year, items]) => ({ year, items }))
+        .map(([year, items]) => ({
+            year,
+            items: items.sort((a, b) => b.sortDate.localeCompare(a.sortDate)),
+        }))
         .sort((a, b) => b.year - a.year);
 }
 
-// 表示桁数を揃えた件数ラベル（"03 ITEMS" / "12 ENTRIES" 風）を生成する。
 function formatCountLabel(count: number, suffix: string): string {
     return `${String(count).padStart(2, "0")} ${suffix}`;
 }
 
 function SlidesPage() {
-    const slides = Route.useLoaderData() as Slide[];
+    const { slides, blogPosts, graph } = Route.useLoaderData() as {
+        slides: Slide[];
+        blogPosts: BlogPostSummary[];
+        graph: UnifiedTalksGraph;
+    };
     const styles = talksPageStyles();
     const [query, setQuery] = useState("");
+    const [filter, setFilter] = useState<ArchiveFilter>("all");
+    const [activeKey, setActiveKey] = useState<string | null>(null);
 
-    // 公開済みスライドのみ表示する（draftは含めるがprivateは事前に除外済み）。
     const publicSlides = useMemo(() => slides.filter((slide) => slide.type === "public"), [slides]);
+    const showBlogTabs = BLOG_INTEGRATION_ENABLED && blogPosts.length > 0;
+    const effectiveFilter: ArchiveFilter = showBlogTabs ? filter : "slides";
 
-    // 検索クエリ（タイトル / プレゼン名 / タグ）でフィルタ。
-    const filteredSlides = useMemo(() => {
-        const normalized = query.trim().toLowerCase();
-        if (normalized.length === 0) {
-            return publicSlides;
+    const relatedKeys = useMemo(() => {
+        const set = new Set<string>();
+        if (!activeKey) return set;
+        const activeIndex = graph.nodes.findIndex((node) => node.key === activeKey);
+        if (activeIndex < 0) return set;
+        for (const edge of graph.edges) {
+            const neighborIdx = edge.from === activeIndex ? edge.to : edge.to === activeIndex ? edge.from : -1;
+            const neighbor = neighborIdx >= 0 ? graph.nodes[neighborIdx] : undefined;
+            if (neighbor) set.add(neighbor.key);
         }
-        return publicSlides.filter((slide) => {
-            const haystack = [slide.title, slide.presentationName ?? "", ...slide.tags].join(" ").toLowerCase();
-            return haystack.includes(normalized);
-        });
-    }, [publicSlides, query]);
+        return set;
+    }, [activeKey, graph]);
 
-    const groups = useMemo(() => groupByYear(filteredSlides), [filteredSlides]);
+    const entries = useMemo(() => {
+        const normalized = query.trim().toLowerCase();
+        const result: ArchiveEntry[] = [];
+
+        if (effectiveFilter === "all" || effectiveFilter === "slides") {
+            for (const slide of publicSlides) {
+                if (normalized) {
+                    const haystack = [slide.title, slide.presentationName ?? "", ...slide.tags].join(" ").toLowerCase();
+                    if (!haystack.includes(normalized)) continue;
+                }
+                result.push({
+                    kind: "slide",
+                    key: `slide:${slide.id}`,
+                    sortDate: blogDateSortKey(slide.presentationDate ?? slide.lastUpdate ?? null),
+                    slide,
+                });
+            }
+        }
+
+        if (showBlogTabs && (effectiveFilter === "all" || effectiveFilter === "blog")) {
+            for (const post of blogPosts) {
+                if (normalized) {
+                    const haystack = `${post.title} ${post.slug}`.toLowerCase();
+                    if (!haystack.includes(normalized)) continue;
+                }
+                result.push({
+                    kind: "blog",
+                    key: `blog:${post.uuid}`,
+                    sortDate: blogDateSortKey(post.created),
+                    post,
+                });
+            }
+        }
+
+        return result;
+    }, [publicSlides, blogPosts, query, effectiveFilter, showBlogTabs]);
+
+    const groups = useMemo(() => groupByYear(entries), [entries]);
+
+    const tabItems: Array<{ id: ArchiveFilter; label: string }> = [
+        { id: "all", label: m["talks.filterAll"]() },
+        { id: "slides", label: m["talks.filterSlides"]() },
+        { id: "blog", label: m["talks.filterBlog"]() },
+    ];
 
     return (
         <div className={styles.root}>
@@ -197,10 +304,36 @@ function SlidesPage() {
                 <motion.header className={styles.header} variants={talksHeaderMotion} initial="hidden" animate="show">
                     <h1 className={styles.headerTitle}>{m["talks.archiveTitle"]()}</h1>
                     <p className={styles.headerDescription}>{m["talks.archiveDescription"]()}</p>
+                    <TalksGraph
+                        graph={graph}
+                        activeKey={activeKey}
+                        filter={effectiveFilter}
+                        showBlogLegend={showBlogTabs}
+                        onActiveChange={setActiveKey}
+                    />
                 </motion.header>
 
                 <motion.div className={styles.controls} variants={talksControlsMotion} initial="hidden" animate="show">
-                    <span className={styles.controlsCount}>{formatCountLabel(publicSlides.length, "Items")}</span>
+                    <div className={styles.controlsLeft}>
+                        {showBlogTabs ? (
+                            <div role="tablist" aria-label="Archive filter" className={styles.tabs}>
+                                {tabItems.map((tab) => (
+                                    <button
+                                        key={tab.id}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={effectiveFilter === tab.id}
+                                        data-active={effectiveFilter === tab.id}
+                                        className={styles.tab}
+                                        onClick={() => setFilter(tab.id)}
+                                    >
+                                        {tab.label}
+                                    </button>
+                                ))}
+                            </div>
+                        ) : null}
+                        <span className={styles.controlsCount}>{formatCountLabel(entries.length, "Items")}</span>
+                    </div>
                     <InputGroup
                         flexShrink={0}
                         maxW="100%"
@@ -227,8 +360,11 @@ function SlidesPage() {
                             <TalksYearGroup
                                 key={year}
                                 year={year}
-                                slides={items}
+                                entries={items}
                                 countLabel={formatCountLabel(items.length, "Entries")}
+                                activeKey={activeKey}
+                                relatedKeys={relatedKeys}
+                                onActiveChange={setActiveKey}
                             />
                         ))
                     )}

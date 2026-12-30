@@ -33,6 +33,10 @@ export const translatedPathnames = {
         en: "/talks",
         ja: "/ja/talks",
     },
+    "/blog/$slug": {
+        en: "/blog/$slug",
+        ja: "/ja/blog/$slug",
+    },
     "/slide/$": {
         en: "/slide/$",
         ja: "/ja/slide/$",
