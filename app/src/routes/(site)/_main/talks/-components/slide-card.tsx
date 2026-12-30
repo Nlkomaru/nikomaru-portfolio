@@ -18,6 +18,19 @@ const slideCardStyles = sva({
             px: { base: "1", md: "2" },
             borderTopWidth: "1px",
             borderColor: "border.muted",
+            transition: "background-color 0.2s ease",
+            _hover: {
+                bg: "red.50/50",
+                _dark: {
+                    bg: "red.950/25",
+                },
+            },
+            _focusWithin: {
+                bg: "red.50/50",
+                _dark: {
+                    bg: "red.950/25",
+                },
+            },
         },
         main: {
             display: "flex",

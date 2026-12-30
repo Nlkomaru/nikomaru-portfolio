@@ -27,8 +27,6 @@ const blogDetailStyles = sva({
         "referenceItem",
         "referenceIndex",
         "referenceLink",
-        "relatedList",
-        "relatedLink",
         "divider",
     ],
     base: {
@@ -37,7 +35,7 @@ const blogDetailStyles = sva({
             bg: "bg.canvas",
         },
         container: {
-            maxW: "48rem",
+            maxW: "42.5rem",
             mx: "auto",
             px: { base: "5", md: "8" },
             py: { base: "10", md: "16" },
@@ -135,32 +133,6 @@ const blogDetailStyles = sva({
             },
             _hover: {
                 backgroundSize: "100% 2px, 100% 2px",
-            },
-        },
-        relatedList: {
-            display: "flex",
-            flexDirection: "column",
-            gap: "2.5",
-        },
-        relatedLink: {
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "2.5",
-            width: "fit-content",
-            fontSize: "sm",
-            fontWeight: "medium",
-            color: "fg.subtle",
-            paddingBottom: "2px",
-            backgroundImage: "linear-gradient({colors.red.600}, {colors.red.600})",
-            backgroundRepeat: "no-repeat",
-            backgroundPosition: "0 100%",
-            backgroundSize: "0% 2px",
-            transition: "background-size 0.3s ease",
-            _dark: {
-                backgroundImage: "linear-gradient({colors.red.500}, {colors.red.500})",
-            },
-            _hover: {
-                backgroundSize: "100% 2px",
             },
         },
     },
@@ -297,14 +269,7 @@ function BlogPostPage() {
                     </section>
                 ) : null}
 
-                {post.relatedGraph.nodes.length >= 2 ? (
-                    <section aria-labelledby="blog-related-heading" className={styles.section}>
-                        <h2 id="blog-related-heading" className={styles.sectionHeading}>
-                            {m["blog.relatedHeading"]()}
-                        </h2>
-                        <BlogRelatedGraph graph={post.relatedGraph} />
-                    </section>
-                ) : null}
+                <BlogRelatedGraph graph={post.relatedGraph} />
 
                 <div className={styles.divider} />
                 <BlogCitation bibtex={post.bibtex} />

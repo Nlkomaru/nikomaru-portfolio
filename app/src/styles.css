@@ -19,3 +19,16 @@
 .mail-obfuscated::after {
     content: "@" attr(data-domain);
 }
+
+@keyframes related-edge-draw {
+    from {
+        stroke-dashoffset: 1;
+    }
+}
+
+@keyframes related-node-appear {
+    from {
+        opacity: 0;
+        scale: 0.4;
+    }
+}

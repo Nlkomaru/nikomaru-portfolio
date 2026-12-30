@@ -31,6 +31,19 @@ const blogCardStyles = sva({
             px: { base: "1", md: "2" },
             borderTopWidth: "1px",
             borderColor: "border.muted",
+            transition: "background-color 0.2s ease",
+            _hover: {
+                bg: "red.50/50",
+                _dark: {
+                    bg: "red.950/25",
+                },
+            },
+            _focusWithin: {
+                bg: "red.50/50",
+                _dark: {
+                    bg: "red.950/25",
+                },
+            },
         },
         main: {
             display: "flex",
@@ -99,21 +112,6 @@ const blogCardStyles = sva({
             display: "block",
             width: "fit-content",
             maxW: "full",
-            paddingBottom: "2px",
-            backgroundImage: "linear-gradient({colors.red.600}, {colors.red.600})",
-            backgroundRepeat: "no-repeat",
-            backgroundPosition: "0 100%",
-            backgroundSize: "0% 2px",
-            transition: "background-size 0.3s ease, opacity 0.15s ease",
-            _dark: {
-                backgroundImage: "linear-gradient({colors.red.500}, {colors.red.500})",
-            },
-            _groupHover: {
-                backgroundSize: "100% 2px",
-            },
-            _groupFocusVisible: {
-                backgroundSize: "100% 2px",
-            },
         },
         right: {
             display: "flex",

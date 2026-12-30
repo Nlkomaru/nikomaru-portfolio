@@ -60,9 +60,6 @@ const slideCardBodyStyles = sva({
                 inset: 0,
                 zIndex: 1,
             },
-            "&:hover > span, &:focus-visible > span": {
-                backgroundSize: "100% 2px",
-            },
             "&:focus-visible > span": {
                 outline: "2px solid",
                 outlineColor: "colorPalette.focusRing",
@@ -79,15 +76,6 @@ const slideCardBodyStyles = sva({
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
-            paddingBottom: "2px",
-            backgroundImage: "linear-gradient({colors.red.600}, {colors.red.600})",
-            backgroundRepeat: "no-repeat",
-            backgroundPosition: "0 100%",
-            backgroundSize: "0% 2px",
-            transition: "background-size 0.3s ease",
-            _dark: {
-                backgroundImage: "linear-gradient({colors.red.500}, {colors.red.500})",
-            },
         },
         linkRow: {
             display: "flex",
