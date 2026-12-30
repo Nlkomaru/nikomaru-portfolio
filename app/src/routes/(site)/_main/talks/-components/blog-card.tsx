@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { motion, useInView } from "motion/react";
 import { useRef } from "react";
 import { sva } from "styled-system/css";
+import { formatShortDate } from "../-functions/format-date";
 import { viewTransitionName } from "@/routes/-functions/view-transition-name";
 import { m } from "@/paraglide/messages";
 import type { BlogPostSummary } from "@/routes/-functions/blog";
@@ -179,15 +180,6 @@ const blogCardMotion = {
         transition: { duration: 0.6, ease: "easeOut" },
     },
 };
-
-function formatShortDate(raw: string | null): string {
-    if (!raw) return "—";
-    const date = new Date(raw);
-    if (Number.isNaN(date.getTime())) return "—";
-    const month = date.toLocaleString("en-US", { month: "short" });
-    const day = String(date.getDate()).padStart(2, "0");
-    return `${month} ${day}`;
-}
 
 interface BlogCardProps {
     post: BlogPostSummary;
