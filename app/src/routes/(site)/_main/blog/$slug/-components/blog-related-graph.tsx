@@ -1,206 +1,181 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import { sva } from "styled-system/css";
 import { m } from "@/paraglide/messages";
 import type { BlogRelatedGraph as BlogRelatedGraphData, BlogRelatedGraphNode } from "../-functions/blog-related-graph";
 
-const relatedGraphStyles = sva({
+const relatedPostsStyles = sva({
     slots: [
         "root",
-        "panel",
+        "heading",
+        "graph",
+        "canvas",
         "svg",
         "edge",
-        "edgeActive",
-        "nodeGroup",
-        "shapeSlide",
-        "shapeBlog",
-        "shapeCurrent",
-        "shapeActive",
-        "shapeRelated",
-        "halo",
+        "node",
+        "nodeBlog",
+        "nodeSlide",
+        "nodeImageBlog",
+        "nodeImageSlide",
         "caption",
-        "legend",
-        "legendItem",
-        "legendSquare",
-        "legendCircle",
-        "preview",
-        "previewGlyphSquare",
-        "previewGlyphCircle",
-        "previewTitle",
         "list",
         "listLink",
-        "listGlyphSquare",
-        "listGlyphCircle",
+        "listFace",
+        "listFaceBlog",
+        "listFaceSlide",
+        "listTitle",
     ],
     base: {
         root: {
-            display: "flex",
-            flexDirection: "column",
-            gap: "4",
+            mt: { base: "8", xl: "0" },
         },
-        panel: {
-            borderWidth: "1px",
-            borderColor: "border.muted",
-            bg: "bg.subtle",
-            overflow: "hidden",
+        heading: {
+            display: { base: "block", xl: "none" },
+            fontSize: "sm",
+            fontWeight: "bold",
+            color: "fg.muted",
+        },
+        graph: {
+            mx: "auto",
+            color: "fg.muted",
+            position: { base: "relative", xl: "fixed" },
+            right: { xl: "6" },
+            bottom: { xl: "4" },
+            zIndex: { xl: "10" },
+            w: "240px",
+            mt: { base: "4", xl: "0" },
+            "@media (width < 1280px)": {
+                "&:not([data-seen]) [data-related-anim]": {
+                    animationPlayState: "paused",
+                },
+            },
+        },
+        canvas: {
+            position: "relative",
+            h: "150px",
         },
         svg: {
-            display: "block",
-            w: "full",
-            h: "auto",
-            minH: "10rem",
+            position: "absolute",
+            inset: 0,
+            pointerEvents: "none",
         },
         edge: {
-            stroke: "border.emphasized",
-            strokeWidth: "1.2",
-            transition: "stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease",
+            strokeDasharray: "1",
+            animation: "related-edge-draw 450ms cubic-bezier(0.22, 1, 0.36, 1) backwards",
         },
-        edgeActive: {
-            stroke: "red.600",
-            strokeWidth: "1.7",
-            _dark: {
-                stroke: "red.500",
+        node: {
+            position: "absolute",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            w: "7",
+            h: "7",
+            transform: "translate(-50%, -50%)",
+            bg: "bg.muted",
+            fontSize: "xs",
+            fontWeight: "bold",
+            color: "fg.muted",
+            overflow: "hidden",
+            textDecoration: "none",
+            boxShadow: "0 0 0 5px {colors.bg.canvas}",
+            animation: "related-node-appear 450ms cubic-bezier(0.22, 1, 0.36, 1) backwards",
+            transition: "scale 300ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease",
+            _hover: {
+                scale: "1.12",
+                boxShadow: "0 0 0 2px {colors.bg.canvas}, 0 0 0 3.5px {colors.fg}, 0 0 0 7px {colors.bg.canvas}",
+            },
+            _focusVisible: {
+                outline: "none",
+                boxShadow: "0 0 0 2px {colors.bg.canvas}, 0 0 0 3.5px {colors.fg}, 0 0 0 7px {colors.bg.canvas}",
+            },
+            _active: {
+                scale: "0.94",
+            },
+            "&[aria-current='page']": {
+                boxShadow: "0 0 0 2px {colors.bg.canvas}, 0 0 0 3.5px {colors.red.600}, 0 0 0 7px {colors.bg.canvas}",
+                _dark: {
+                    boxShadow:
+                        "0 0 0 2px {colors.bg.canvas}, 0 0 0 3.5px {colors.red.500}, 0 0 0 7px {colors.bg.canvas}",
+                },
             },
         },
-        nodeGroup: {
-            cursor: "pointer",
-            outline: "none",
-            transition: "opacity 0.2s ease",
+        nodeBlog: {
+            borderRadius: "full",
         },
-        shapeSlide: {
-            fill: "bg.canvas",
-            stroke: "fg.muted",
-            strokeWidth: "1.5",
-            transition: "fill 0.2s ease, stroke 0.2s ease",
+        nodeSlide: {
+            borderRadius: "md",
         },
-        shapeBlog: {
-            fill: "bg.canvas",
-            stroke: "fg.muted",
-            strokeWidth: "1.5",
-            transition: "fill 0.2s ease, stroke 0.2s ease",
-        },
-        shapeCurrent: {
-            fill: "red.600",
-            stroke: "red.600",
-            _dark: {
-                fill: "red.500",
-                stroke: "red.500",
-            },
-        },
-        shapeActive: {
-            fill: "red.600",
-            stroke: "red.600",
-            _dark: {
-                fill: "red.500",
-                stroke: "red.500",
-            },
-        },
-        shapeRelated: {
-            stroke: "red.600",
-            _dark: {
-                stroke: "red.500",
-            },
-        },
-        halo: {
-            fill: "red.600",
-            opacity: "0.16",
+        nodeImageBlog: {
+            w: "full",
+            h: "full",
+            objectFit: "cover",
+            borderRadius: "full",
             pointerEvents: "none",
-            _dark: {
-                fill: "red.500",
-                opacity: "0.22",
-            },
+        },
+        nodeImageSlide: {
+            w: "full",
+            h: "full",
+            objectFit: "cover",
+            borderRadius: "md",
+            pointerEvents: "none",
         },
         caption: {
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "3",
-            px: "3.5",
-            py: "2",
-            borderTopWidth: "1px",
-            borderColor: "border.muted",
-            bg: "bg.canvas",
-            fontFamily: "mono",
-            fontSize: "xs",
-            lineHeight: "1",
-        },
-        legend: {
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "3.5",
-            color: "fg.muted",
-            flexShrink: 0,
-        },
-        legendItem: {
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "1.5",
-        },
-        legendSquare: {
-            display: "inline-block",
-            w: "2.5",
-            h: "2.5",
-            borderWidth: "1.5px",
-            borderColor: "fg.muted",
-            borderRadius: "1px",
-        },
-        legendCircle: {
-            display: "inline-block",
-            w: "2.5",
-            h: "2.5",
-            borderWidth: "1.5px",
-            borderColor: "fg.muted",
-            borderRadius: "full",
-        },
-        preview: {
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "2",
-            minWidth: 0,
-            maxW: { base: "full", sm: "62%" },
-            color: "fg.subtle",
-        },
-        previewGlyphSquare: {
-            display: "inline-block",
-            w: "2",
-            h: "2",
-            flexShrink: 0,
-            bg: "red.600",
-            borderRadius: "1px",
-            _dark: { bg: "red.500" },
-        },
-        previewGlyphCircle: {
-            display: "inline-block",
-            w: "2",
-            h: "2",
-            flexShrink: 0,
-            bg: "red.600",
-            borderRadius: "full",
-            _dark: { bg: "red.500" },
-        },
-        previewTitle: {
+            display: { base: "none", xl: "-webkit-box" },
             overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-            fontFamily: "body",
-            fontWeight: "medium",
+            WebkitBoxOrient: "vertical",
+            WebkitLineClamp: 2,
+            h: "2lh",
+            textAlign: "center",
             fontSize: "xs",
-            lineHeight: "1.3",
+            lineHeight: "1.6",
+            color: "fg.muted",
+            mt: "1",
         },
         list: {
-            display: "flex",
+            display: { base: "flex", xl: "none" },
             flexDirection: "column",
-            gap: "2.5",
+            gap: "3",
+            mt: "4",
+            fontSize: "sm",
+            lineHeight: "1.65",
         },
         listLink: {
-            display: "inline-flex",
+            display: "flex",
             alignItems: "center",
-            gap: "2.5",
+            gap: "3",
             width: "fit-content",
-            fontSize: "sm",
-            fontWeight: "medium",
+            maxW: "full",
             color: "fg.subtle",
+            textDecoration: "none",
+            "&:hover [data-related-title], &:focus-visible [data-related-title]": {
+                backgroundSize: "100% 2px",
+            },
+            _focusVisible: {
+                outline: "2px solid",
+                outlineColor: "colorPalette.focusRing",
+                outlineOffset: "2px",
+            },
+        },
+        listFace: {
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            w: "6",
+            h: "6",
+            flexShrink: 0,
+            overflow: "hidden",
+            bg: "bg.muted",
+            fontSize: "xs",
+            fontWeight: "bold",
+            color: "fg.muted",
+        },
+        listFaceBlog: {
+            borderRadius: "full",
+        },
+        listFaceSlide: {
+            borderRadius: "md",
+        },
+        listTitle: {
             paddingBottom: "2px",
             backgroundImage: "linear-gradient({colors.red.600}, {colors.red.600})",
             backgroundRepeat: "no-repeat",
@@ -210,238 +185,149 @@ const relatedGraphStyles = sva({
             _dark: {
                 backgroundImage: "linear-gradient({colors.red.500}, {colors.red.500})",
             },
-            _hover: {
-                backgroundSize: "100% 2px",
-            },
-            _focusVisible: {
-                outline: "2px solid",
-                outlineColor: "colorPalette.focusRing",
-                outlineOffset: "2px",
-                backgroundSize: "100% 2px",
-            },
-            "&[data-active='true']": {
-                backgroundSize: "100% 2px",
-            },
-        },
-        listGlyphSquare: {
-            display: "inline-block",
-            w: "2",
-            h: "2",
-            flexShrink: 0,
-            borderRadius: "1px",
-            borderWidth: "1.5px",
-            borderColor: "currentColor",
-        },
-        listGlyphCircle: {
-            display: "inline-block",
-            w: "2",
-            h: "2",
-            flexShrink: 0,
-            borderRadius: "full",
-            borderWidth: "1.5px",
-            borderColor: "currentColor",
         },
     },
 });
+
+function NodeFace({ node, imageClass }: { node: BlogRelatedGraphNode; imageClass: string }) {
+    if (!node.thumbnailUrl) {
+        return <>{(node.title || node.idOrSlug).slice(0, 1)}</>;
+    }
+    return <img src={node.thumbnailUrl} alt="" loading="lazy" className={imageClass} />;
+}
 
 interface BlogRelatedGraphProps {
     graph: BlogRelatedGraphData;
 }
 
+/**
+ * Matches blog.nikomaru.dev's RelatedPosts image graph:
+ * blog posts are circular thumbnails, slides are square thumbnails,
+ * floating bottom-right on xl viewports and inline with a thumbnail list below xl.
+ */
 export default function BlogRelatedGraph({ graph }: BlogRelatedGraphProps) {
-    const styles = relatedGraphStyles();
-    const navigate = useNavigate();
-    const [activeKey, setActiveKey] = useState<string | null>(null);
+    const styles = relatedPostsStyles();
+    const [active, setActive] = useState<string | null>(null);
+    const graphRef = useRef<HTMLDivElement>(null);
+    const [seen, setSeen] = useState(false);
 
-    const activeIndex = useMemo(
-        () => (activeKey ? graph.nodes.findIndex((node) => node.key === activeKey) : -1),
-        [activeKey, graph.nodes],
-    );
-
-    const relatedIndices = useMemo(() => {
-        const set = new Set<number>();
-        if (activeIndex < 0) return set;
-        for (const [from, to] of graph.edges) {
-            if (from === activeIndex) set.add(to);
-            if (to === activeIndex) set.add(from);
-        }
-        return set;
-    }, [activeIndex, graph.edges]);
+    useEffect(() => {
+        const element = graphRef.current;
+        if (!element) return;
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry?.isIntersecting) setSeen(true);
+            },
+            { threshold: 0.5 },
+        );
+        observer.observe(element);
+        return () => observer.disconnect();
+    }, []);
 
     if (graph.nodes.length < 2) return null;
 
-    const previewNode: BlogRelatedGraphNode | undefined =
-        (activeIndex >= 0 ? graph.nodes[activeIndex] : undefined) ?? graph.nodes[0];
-
-    const handleOpen = (node: BlogRelatedGraphNode) => {
-        if (node.isCurrent) return;
-        if (node.kind === "slide") {
-            void navigate({ to: "/slide/$", params: { _splat: node.idOrSlug } });
-        } else {
-            void navigate({ to: "/blog/$slug", params: { slug: node.idOrSlug } });
-        }
-    };
-
     return (
-        <div className={styles.root}>
-            <div className={styles.panel}>
-                <svg
-                    viewBox={`0 0 ${graph.width} ${graph.height}`}
-                    role="group"
-                    aria-label={m["blog.relatedHeading"]()}
-                    className={styles.svg}
-                >
-                    <g aria-hidden="true">
-                        {graph.edges.map(([fromIdx, toIdx]) => {
-                            const from = graph.nodes[fromIdx];
-                            const to = graph.nodes[toIdx];
-                            if (!from || !to) return null;
-                            const isEdgeActive = activeIndex >= 0 && (fromIdx === activeIndex || toIdx === activeIndex);
-                            return (
-                                <line
-                                    key={`${from.key}-${to.key}`}
-                                    x1={from.x}
-                                    y1={from.y}
-                                    x2={to.x}
-                                    y2={to.y}
-                                    className={isEdgeActive ? `${styles.edge} ${styles.edgeActive}` : styles.edge}
-                                    opacity={activeIndex >= 0 && !isEdgeActive ? 0.3 : 1}
-                                />
-                            );
-                        })}
-                    </g>
-                    <g>
-                        {graph.nodes.map((node, idx) => {
-                            const isActive = idx === activeIndex;
-                            const isRelated = relatedIndices.has(idx);
-                            const squareSize = isActive ? 14 : 11;
-                            const radius = node.isCurrent ? 7.5 : isActive ? 7.5 : 6;
-                            const baseShape = node.kind === "slide" ? styles.shapeSlide : styles.shapeBlog;
-                            const shapeClass = `${baseShape}${
-                                node.isCurrent
-                                    ? ` ${styles.shapeCurrent}`
-                                    : isActive
-                                      ? ` ${styles.shapeActive}`
-                                      : isRelated
-                                        ? ` ${styles.shapeRelated}`
-                                        : ""
-                            }`;
-
-                            return (
-                                <g
-                                    key={node.key}
-                                    className={styles.nodeGroup}
-                                    role="link"
-                                    tabIndex={0}
-                                    aria-label={node.title}
-                                    aria-current={node.isCurrent ? "page" : undefined}
-                                    data-kind={node.kind}
-                                    data-current={node.isCurrent || undefined}
-                                    onMouseEnter={() => setActiveKey(node.key)}
-                                    onMouseLeave={() => setActiveKey(null)}
-                                    onFocus={() => setActiveKey(node.key)}
-                                    onBlur={() => setActiveKey(null)}
-                                    onClick={() => handleOpen(node)}
-                                    onKeyDown={(event) => {
-                                        if (event.key === "Enter" || event.key === " ") {
-                                            event.preventDefault();
-                                            handleOpen(node);
-                                        }
-                                    }}
-                                >
-                                    <circle cx={node.x} cy={node.y} r={18} fill="transparent" />
-                                    {node.isCurrent || isActive ? (
-                                        node.kind === "slide" ? (
-                                            <rect
-                                                x={node.x - 11}
-                                                y={node.y - 11}
-                                                width={22}
-                                                height={22}
-                                                rx={3}
-                                                className={styles.halo}
-                                            />
-                                        ) : (
-                                            <circle cx={node.x} cy={node.y} r={13} className={styles.halo} />
-                                        )
-                                    ) : null}
-                                    {node.kind === "slide" ? (
-                                        <rect
-                                            x={node.x - squareSize / 2}
-                                            y={node.y - squareSize / 2}
-                                            width={squareSize}
-                                            height={squareSize}
-                                            rx={2}
-                                            className={shapeClass}
-                                        />
-                                    ) : (
-                                        <circle cx={node.x} cy={node.y} r={radius} className={shapeClass} />
-                                    )}
-                                </g>
-                            );
-                        })}
-                    </g>
-                </svg>
-
-                <div className={styles.caption}>
-                    <div className={styles.legend}>
-                        <span className={styles.legendItem}>
-                            <span className={styles.legendSquare} aria-hidden="true" />
-                            <span>{m["talks.legendSlides"]()}</span>
-                        </span>
-                        <span className={styles.legendItem}>
-                            <span className={styles.legendCircle} aria-hidden="true" />
-                            <span>{m["talks.legendBlog"]()}</span>
-                        </span>
-                    </div>
-                    {previewNode ? (
-                        <div className={styles.preview}>
-                            <span
-                                className={
-                                    previewNode.kind === "slide" ? styles.previewGlyphSquare : styles.previewGlyphCircle
-                                }
-                                aria-hidden="true"
+        <aside aria-label={m["blog.relatedHeading"]()} className={styles.root}>
+            <h2 className={styles.heading}>{m["blog.relatedHeading"]()}</h2>
+            <div ref={graphRef} className={styles.graph} data-seen={seen || undefined}>
+                <div className={styles.canvas}>
+                    <svg aria-hidden="true" width={graph.width} height={graph.height} className={styles.svg}>
+                        {graph.edges.map(([a, b]) => (
+                            <line
+                                key={`${a}-${b}`}
+                                data-related-anim=""
+                                x1={graph.nodes[a]?.x}
+                                y1={graph.nodes[a]?.y}
+                                x2={graph.nodes[b]?.x}
+                                y2={graph.nodes[b]?.y}
+                                stroke="currentColor"
+                                pathLength={1}
+                                className={styles.edge}
+                                style={{ animationDelay: `${340 + b * 120}ms` }}
                             />
-                            <span className={styles.previewTitle}>{previewNode.title}</span>
-                        </div>
-                    ) : null}
-                </div>
-            </div>
+                        ))}
+                    </svg>
+                    {graph.nodes.map((node, i) => {
+                        const isSlide = node.kind === "slide";
+                        const nodeClass = `${styles.node} ${isSlide ? styles.nodeSlide : styles.nodeBlog}`;
+                        const imageClass = isSlide ? styles.nodeImageSlide : styles.nodeImageBlog;
+                        const label = node.title || node.idOrSlug;
+                        const commonProps = {
+                            "data-related-anim": "",
+                            "data-kind": node.kind,
+                            "data-current": node.isCurrent || undefined,
+                            "aria-label": label,
+                            "aria-current": (i === 0 ? "page" : undefined) as "page" | undefined,
+                            className: nodeClass,
+                            style: {
+                                left: node.x,
+                                top: node.y,
+                                animationDelay: `${400 + i * 120}ms`,
+                            },
+                            onMouseEnter: () => setActive(label),
+                            onMouseLeave: () => setActive(null),
+                            onFocus: () => setActive(label),
+                            onBlur: () => setActive(null),
+                        };
 
-            <ul className={styles.list}>
-                {graph.nodes.slice(1).map((item) => (
-                    <li key={item.key}>
-                        {item.kind === "slide" ? (
-                            <Link
-                                to="/slide/$"
-                                params={{ _splat: item.idOrSlug }}
-                                className={styles.listLink}
-                                data-active={activeKey === item.key}
-                                onMouseEnter={() => setActiveKey(item.key)}
-                                onMouseLeave={() => setActiveKey(null)}
-                                onFocus={() => setActiveKey(item.key)}
-                                onBlur={() => setActiveKey(null)}
+                        return isSlide ? (
+                            <a
+                                key={node.key}
+                                href={`/slide/${node.idOrSlug}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                {...commonProps}
                             >
-                                <span className={styles.listGlyphSquare} aria-hidden="true" />
-                                <span>{item.title}</span>
-                            </Link>
+                                <NodeFace node={node} imageClass={imageClass} />
+                            </a>
                         ) : (
-                            <Link
-                                to="/blog/$slug"
-                                params={{ slug: item.idOrSlug }}
-                                className={styles.listLink}
-                                data-active={activeKey === item.key}
-                                onMouseEnter={() => setActiveKey(item.key)}
-                                onMouseLeave={() => setActiveKey(null)}
-                                onFocus={() => setActiveKey(item.key)}
-                                onBlur={() => setActiveKey(null)}
-                            >
-                                <span className={styles.listGlyphCircle} aria-hidden="true" />
-                                <span>{item.title}</span>
+                            <Link key={node.key} to="/blog/$slug" params={{ slug: node.idOrSlug }} {...commonProps}>
+                                <NodeFace node={node} imageClass={imageClass} />
                             </Link>
-                        )}
-                    </li>
-                ))}
+                        );
+                    })}
+                </div>
+                <p aria-hidden="true" className={styles.caption}>
+                    {active ?? m["blog.relatedHeading"]()}
+                </p>
+            </div>
+            <ul className={styles.list}>
+                {graph.nodes.slice(1).map((node) => {
+                    const isSlide = node.kind === "slide";
+                    const faceClass = `${styles.listFace} ${isSlide ? styles.listFaceSlide : styles.listFaceBlog}`;
+                    const imageClass = isSlide ? styles.nodeImageSlide : styles.nodeImageBlog;
+                    const label = node.title || node.idOrSlug;
+
+                    return (
+                        <li key={node.key}>
+                            {isSlide ? (
+                                <a
+                                    href={`/slide/${node.idOrSlug}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={styles.listLink}
+                                >
+                                    <span aria-hidden="true" className={faceClass}>
+                                        <NodeFace node={node} imageClass={imageClass} />
+                                    </span>
+                                    <span data-related-title="" className={styles.listTitle}>
+                                        {label}
+                                    </span>
+                                </a>
+                            ) : (
+                                <Link to="/blog/$slug" params={{ slug: node.idOrSlug }} className={styles.listLink}>
+                                    <span aria-hidden="true" className={faceClass}>
+                                        <NodeFace node={node} imageClass={imageClass} />
+                                    </span>
+                                    <span data-related-title="" className={styles.listTitle}>
+                                        {label}
+                                    </span>
+                                </Link>
+                            )}
+                        </li>
+                    );
+                })}
             </ul>
-        </div>
+        </aside>
     );
 }

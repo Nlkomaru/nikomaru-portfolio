@@ -20,6 +20,7 @@ export interface BlogRelatedCandidate {
     key: string;
     idOrSlug: string;
     title: string;
+    thumbnailUrl: string | null;
     score: number;
 }
 
@@ -36,10 +37,9 @@ export interface BlogRelatedGraph {
     height: number;
 }
 
-export const GRAPH_WIDTH = 520;
-export const GRAPH_HEIGHT = 200;
-const PADDING_X = 40;
-const PADDING_Y = 30;
+export const GRAPH_WIDTH = 240;
+export const GRAPH_HEIGHT = 150;
+const PADDING = 22;
 const EPS = 1e-6;
 
 function cross(o: Point, a: Point, b: Point): number {
@@ -189,18 +189,15 @@ function createsCrossing(
     return false;
 }
 
-export function relaxPlanar(
-    initialPoints: readonly Point[],
-    edges: readonly [number, number][],
-    springLength = 78,
-): Point[] {
+export function relaxPlanar(initialPoints: readonly Point[], edges: readonly [number, number][]): Point[] {
     const count = initialPoints.length;
     const points = initialPoints.map((p) => ({ x: p.x, y: p.y }));
     const steps = 260;
-    const repulsion = 9000;
-    const maxRepulsion = 12;
+    const repulsion = 6000;
+    const maxRepulsion = 10;
     const gravityY = 0.04;
-    const springStrength = 0.12;
+    const springLength = 52;
+    const springStrength = 0.15;
 
     for (let step = 0; step < steps; step++) {
         const cooling = 1 - step / steps;
@@ -281,30 +278,21 @@ export function cosineInt8(a: Int8Array, b: Int8Array): number {
     return denom > 0 ? dot / denom : 0;
 }
 
-function fitToCanvas(points: readonly Point[]): Point[] {
+/** 描画領域の中央に置き、はみ出す場合だけ縮める。 */
+function fit(points: readonly Point[]): Point[] {
     const xs = points.map((p) => p.x);
     const ys = points.map((p) => p.y);
-    const minX = Math.min(...xs);
-    const maxX = Math.max(...xs);
-    const minY = Math.min(...ys);
-    const maxY = Math.max(...ys);
+    const left = Math.min(...xs);
+    const right = Math.max(...xs);
+    const top = Math.min(...ys);
+    const bottom = Math.max(...ys);
 
-    const availX = GRAPH_WIDTH - PADDING_X * 2;
-    const availY = GRAPH_HEIGHT - PADDING_Y * 2;
-    const spanX = Math.max(maxX - minX, 1);
-    const spanY = Math.max(maxY - minY, 1);
-    const scaleX = Math.min(1.15, availX / spanX);
-    const scaleY = Math.min(1.15, availY / spanY);
-    const centerX = (minX + maxX) / 2;
-    const centerY = (minY + maxY) / 2;
+    const scaleX = Math.min(1, (GRAPH_WIDTH - PADDING * 2) / Math.max(right - left, 1));
+    const scaleY = Math.min(1, (GRAPH_HEIGHT - PADDING * 2) / Math.max(bottom - top, 1));
 
     return points.map((p) => ({
-        x: Math.round(
-            Math.min(GRAPH_WIDTH - PADDING_X, Math.max(PADDING_X, GRAPH_WIDTH / 2 + (p.x - centerX) * scaleX)),
-        ),
-        y: Math.round(
-            Math.min(GRAPH_HEIGHT - PADDING_Y, Math.max(PADDING_Y, GRAPH_HEIGHT / 2 + (p.y - centerY) * scaleY)),
-        ),
+        x: Math.round(GRAPH_WIDTH / 2 + (p.x - (left + right) / 2) * scaleX),
+        y: Math.round(GRAPH_HEIGHT / 2 + (p.y - (top + bottom) / 2) * scaleY),
     }));
 }
 
@@ -322,6 +310,7 @@ export function selectBlogRelatedItems(input: {
     config?: BlogRelatedGraphConfig;
 }): BlogRelatedCandidate[] {
     const config = input.config ?? BLOG_RELATED_GRAPH_CONFIG;
+    const blogByUuid = new Map(input.blogPosts.map((post) => [post.uuid, post]));
     const all = [
         ...input.slides.map((slide) => {
             const b64 = input.slideEmbeddings[slide.id];
@@ -330,6 +319,7 @@ export function selectBlogRelatedItems(input: {
                 key: `slide:${slide.id}`,
                 idOrSlug: slide.id,
                 title: slide.title,
+                thumbnailUrl: slide.thumbnailImage ?? null,
                 vector: b64 ? decodeInt8Base64(b64) : null,
             };
         }),
@@ -340,6 +330,7 @@ export function selectBlogRelatedItems(input: {
                 key: `blog:${post.uuid}`,
                 idOrSlug: post.slug,
                 title: post.title || post.slug,
+                thumbnailUrl: post.thumbnailUrl ?? null,
                 vector: b64 ? decodeInt8Base64(b64) : null,
             };
         }),
@@ -354,6 +345,7 @@ export function selectBlogRelatedItems(input: {
                   key: item.key,
                   idOrSlug: item.idOrSlug,
                   title: item.title,
+                  thumbnailUrl: item.thumbnailUrl,
                   score: Number(cosineInt8(target.vector!, item.vector!).toFixed(4)),
               }))
               .sort((a, b) => b.score - a.score)
@@ -365,6 +357,7 @@ export function selectBlogRelatedItems(input: {
             key: `blog:${item.uuid}`,
             idOrSlug: item.slug,
             title: item.title || item.slug,
+            thumbnailUrl: blogByUuid.get(item.uuid)?.thumbnailUrl ?? null,
             score: 0,
         }));
     }
@@ -396,10 +389,16 @@ export function selectBlogRelatedItems(input: {
 
 /**
  * Builds a crossing-free spanning tree graph rooted at the current blog post (`nodes[0]`)
- * connecting up to `limit` related blog posts (circles) and slides (squares).
+ * connecting up to `limit` related blog posts (circle thumbnails) and slides (square thumbnails).
  */
 export function buildBlogRelatedGraph(input: {
-    currentPost: { uuid: string; slug: string; title: string; related: readonly BlogRelatedPost[] };
+    currentPost: {
+        uuid: string;
+        slug: string;
+        title: string;
+        thumbnailUrl: string | null;
+        related: readonly BlogRelatedPost[];
+    };
     slides: readonly Slide[];
     blogPosts: readonly BlogPostSummary[];
     slideEmbeddings: Record<string, string>;
@@ -439,6 +438,7 @@ export function buildBlogRelatedGraph(input: {
             key: targetKey,
             idOrSlug: input.currentPost.slug,
             title: input.currentPost.title || input.currentPost.slug,
+            thumbnailUrl: input.currentPost.thumbnailUrl,
             score: 1,
             isCurrent: true,
         },
@@ -481,9 +481,9 @@ export function buildBlogRelatedGraph(input: {
         connectedSet.add(bestTo);
     }
 
-    const initial = planarTreeInitialPoints(items.length, edges, 90, 56);
+    const initial = planarTreeInitialPoints(items.length, edges, 42, 32);
     const relaxed = relaxPlanar(initial, edges);
-    const points = fitToCanvas(relaxed);
+    const points = fit(relaxed);
 
     return {
         nodes: items.map((item, i) => ({

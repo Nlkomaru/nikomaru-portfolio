@@ -1,7 +1,13 @@
 import { describe, expect, test } from "vitest";
 import type { BlogPostSummary } from "@/routes/-functions/blog";
 import type { Slide } from "../../talks/-types/slide";
-import { buildBlogRelatedGraph, countCrossings, selectBlogRelatedItems } from "./blog-related-graph";
+import {
+    buildBlogRelatedGraph,
+    countCrossings,
+    GRAPH_HEIGHT,
+    GRAPH_WIDTH,
+    selectBlogRelatedItems,
+} from "./blog-related-graph";
 
 function encodeVector(values: number[]): string {
     let maxAbs = 0;
@@ -25,7 +31,7 @@ function makeSlide(i: number): Slide {
     return {
         id: `slide-${i}`,
         title: `Slide ${i}`,
-        thumbnailImage: undefined,
+        thumbnailImage: `/slide/slide-${i}/picture/1.avif`,
         thumbnailBlurhash: undefined,
         pageCount: 10,
         slideUrl: `/slide/slide-${i}`,
@@ -45,7 +51,7 @@ function makeBlog(i: number): BlogPostSummary {
         title: `Blog ${i}`,
         created: "2026-02-01",
         updated: null,
-        thumbnailUrl: null,
+        thumbnailUrl: `https://cdn.example/blog-${i}.avif`,
     };
 }
 
@@ -55,7 +61,6 @@ describe("selectBlogRelatedItems", () => {
     test("guarantees minBlogCount=3 even when slides score higher", () => {
         const slides = Array.from({ length: 10 }, (_, i) => makeSlide(i));
         const blogPosts = Array.from({ length: 6 }, (_, i) => makeBlog(i));
-        // Slides are nearly identical to blog-0; other blogs are farther away.
         const slideEmbeddings = Object.fromEntries(slides.map((s, i) => [s.id, basisVector(0.01 * (i + 1))]));
         const blogEmbeddings = {
             "blog-0": basisVector(0),
@@ -120,7 +125,7 @@ describe("selectBlogRelatedItems", () => {
         expect(picked.filter((item) => item.kind === "slide")).toHaveLength(3);
     });
 
-    test("falls back to blog related list when embeddings are empty", () => {
+    test("falls back to blog related list with thumbnails when embeddings are empty", () => {
         const picked = selectBlogRelatedItems({
             targetKey: "blog:blog-0",
             slides: [makeSlide(0)],
@@ -131,30 +136,50 @@ describe("selectBlogRelatedItems", () => {
             config,
         });
 
-        expect(picked).toEqual([{ kind: "blog", key: "blog:blog-1", idOrSlug: "slug-1", title: "Blog 1", score: 0 }]);
+        expect(picked).toEqual([
+            {
+                kind: "blog",
+                key: "blog:blog-1",
+                idOrSlug: "slug-1",
+                title: "Blog 1",
+                thumbnailUrl: "https://cdn.example/blog-1.avif",
+                score: 0,
+            },
+        ]);
     });
 });
 
 describe("buildBlogRelatedGraph", () => {
-    test("roots at current article with zero crossings and mixed node kinds", () => {
+    test("matches 240x150 geometry with thumbnails, zero crossings, and mixed node kinds", () => {
         const slides = Array.from({ length: 4 }, (_, i) => makeSlide(i));
         const blogPosts = Array.from({ length: 5 }, (_, i) => makeBlog(i));
         const slideEmbeddings = Object.fromEntries(slides.map((s, i) => [s.id, basisVector(0.03 * (i + 1))]));
         const blogEmbeddings = Object.fromEntries(blogPosts.map((b, i) => [b.uuid, basisVector(i * 0.25)]));
 
         const graph = buildBlogRelatedGraph({
-            currentPost: { uuid: "blog-0", slug: "slug-0", title: "Blog 0", related: [] },
+            currentPost: {
+                uuid: "blog-0",
+                slug: "slug-0",
+                title: "Blog 0",
+                thumbnailUrl: "https://cdn.example/blog-0.avif",
+                related: [],
+            },
             slides,
             blogPosts,
             slideEmbeddings,
             blogEmbeddings,
         });
 
+        expect(graph.width).toBe(GRAPH_WIDTH);
+        expect(graph.height).toBe(GRAPH_HEIGHT);
         expect(graph.nodes[0]?.isCurrent).toBe(true);
+        expect(graph.nodes[0]?.thumbnailUrl).toBe("https://cdn.example/blog-0.avif");
         expect(graph.nodes).toHaveLength(6);
         expect(graph.edges).toHaveLength(5);
         expect(countCrossings(graph.nodes, graph.edges)).toBe(0);
-        expect(graph.nodes.some((n) => n.kind === "slide")).toBe(true);
-        expect(graph.nodes.some((n) => n.kind === "blog" && !n.isCurrent)).toBe(true);
+        expect(graph.nodes.some((n) => n.kind === "slide" && n.thumbnailUrl?.startsWith("/slide/"))).toBe(true);
+        expect(
+            graph.nodes.some((n) => n.kind === "blog" && !n.isCurrent && n.thumbnailUrl?.startsWith("https://")),
+        ).toBe(true);
     });
 });
