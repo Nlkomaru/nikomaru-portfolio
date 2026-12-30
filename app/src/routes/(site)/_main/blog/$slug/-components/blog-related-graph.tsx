@@ -1,18 +1,21 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sva } from "styled-system/css";
 import { m } from "@/paraglide/messages";
 import { viewTransitionName } from "@/routes/-functions/view-transition-name";
+import { trimEdge } from "../-functions/blog-related-graph";
 import type { BlogRelatedGraph as BlogRelatedGraphData, BlogRelatedGraphNode } from "../-functions/blog-related-graph";
 
-/** 線が親から子へ届くまでの時間。子の丸は届いてから現れる。 */
-const EDGE_MS = 280;
-/** 1 つ生えてから次の線が伸び始めるまでの時間。 */
-const STEP_MS = 400;
+/** ノードの半径 (14px) と、線との隙間。 */
+const NODE_RADIUS = 17;
+/** 表示中の記事は外側に輪 (3.5px) が付く。 */
+const CURRENT_RADIUS = 20;
+/** 次のノードが生え始めるまでの間隔。 */
+const STAGGER_MS = 120;
+/** 線が伸び始めてから、その先の丸が現れるまでの時間。 */
+const NODE_DELAY_MS = 120;
 /** 前の記事から残ったノードが新しい位置へほぼ移り終わり、線を引き始めるまでの時間。 */
 const MOVE_MS = 340;
-/** 残ったノードへの線を引く間隔。すでに見えているため、画像も出現も待たない。 */
-const KEPT_STEP_MS = 120;
 /** 画像がこの時間内に揃わなければ、待たずに残りを生やす。 */
 const IMAGE_DEADLINE_MS = 4000;
 
@@ -73,7 +76,7 @@ const relatedPostsStyles = sva({
             position: { base: "relative", xl: "sticky" },
             bottom: { xl: "4" },
             mt: { base: "4", xl: "auto" },
-            w: "240px",
+            w: "272px",
             pointerEvents: "auto",
             "& [data-kept]": {
                 animation: "none",
@@ -92,7 +95,7 @@ const relatedPostsStyles = sva({
             pointerEvents: "none",
         },
         edge: {
-            animation: "related-edge-draw 280ms cubic-bezier(0.65, 0, 0.35, 1) backwards",
+            animation: "related-edge-draw 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards",
         },
         node: {
             position: "absolute",
@@ -108,25 +111,24 @@ const relatedPostsStyles = sva({
             color: "fg.muted",
             overflow: "hidden",
             textDecoration: "none",
-            boxShadow: "0 0 0 5px {colors.bg.canvas}",
+
             animation: "related-node-appear 450ms cubic-bezier(0.22, 1, 0.36, 1) backwards",
             transition: "scale 300ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease",
             _hover: {
                 scale: "1.12",
-                boxShadow: "0 0 0 2px {colors.bg.canvas}, 0 0 0 3.5px {colors.fg}, 0 0 0 7px {colors.bg.canvas}",
+                boxShadow: "0 0 0 2px {colors.bg.canvas}, 0 0 0 3.5px {colors.fg}",
             },
             _focusVisible: {
                 outline: "none",
-                boxShadow: "0 0 0 2px {colors.bg.canvas}, 0 0 0 3.5px {colors.fg}, 0 0 0 7px {colors.bg.canvas}",
+                boxShadow: "0 0 0 2px {colors.bg.canvas}, 0 0 0 3.5px {colors.fg}",
             },
             _active: {
                 scale: "0.94",
             },
             "&[aria-current='page']": {
-                boxShadow: "0 0 0 2px {colors.bg.canvas}, 0 0 0 3.5px {colors.red.600}, 0 0 0 7px {colors.bg.canvas}",
+                boxShadow: "0 0 0 2px {colors.bg.canvas}, 0 0 0 3.5px {colors.red.600}",
                 _dark: {
-                    boxShadow:
-                        "0 0 0 2px {colors.bg.canvas}, 0 0 0 3.5px {colors.red.500}, 0 0 0 7px {colors.bg.canvas}",
+                    boxShadow: "0 0 0 2px {colors.bg.canvas}, 0 0 0 3.5px {colors.red.500}",
                 },
             },
         },
@@ -241,8 +243,8 @@ interface BlogRelatedGraphProps {
 
 /**
  * Matches blog.nikomaru.dev's RelatedPosts image graph:
- * grows one node at a time from the current post outward. Each step waits for that
- * node's thumbnail, draws the edge from its parent, then shows the node. Nodes that were
+ * grows outward from the current post, one node after another. Each node waits for its
+ * parent and its own thumbnail, then follows the edge drawn from the parent. Nodes that were
  * already in the previous post's graph slide to their new position instead.
  */
 export default function BlogRelatedGraph({ graph }: BlogRelatedGraphProps) {
@@ -250,11 +252,9 @@ export default function BlogRelatedGraph({ graph }: BlogRelatedGraphProps) {
     const [active, setActive] = useState<string | null>(null);
     const graphRef = useRef<HTMLDivElement>(null);
     const [seen, setSeen] = useState(false);
-    /** 生えた順に数えたノード数。 */
-    const [grown, setGrown] = useState(0);
+    /** 生えたノードの添字。 */
+    const [grown, setGrown] = useState<ReadonlySet<number>>(new Set());
     const [kept] = useState(previousKeys);
-    // edges は親から子の順に並ぶため、そのまま生える順番になる。
-    const order = useMemo(() => [0, ...graph.edges.map(([, child]) => child)], [graph.edges]);
 
     useEffect(() => {
         previousKeys = new Set(graph.nodes.map((node) => node.key));
@@ -280,27 +280,31 @@ export default function BlogRelatedGraph({ graph }: BlogRelatedGraphProps) {
         const element = graphRef.current;
         if (!seen || !element) return;
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            setGrown(order.length);
+            setGrown(new Set(graph.nodes.keys()));
             return;
         }
         let cancelled = false;
         const deadline = sleep(IMAGE_DEADLINE_MS);
-        const grow = async () => {
-            if (graph.nodes.some((node) => kept.has(node.key))) await sleep(MOVE_MS);
-            for (const [step, index] of order.entries()) {
-                const isKept = kept.has(graph.nodes[index]?.key ?? "");
-                const image = element.querySelector<HTMLImageElement>(`[data-node-index="${index}"] img`);
-                if (!isKept) await Promise.race([image?.decode().catch(() => undefined), deadline]);
-                if (cancelled) return;
-                setGrown(step + 1);
-                await sleep(isKept ? KEPT_STEP_MS : STEP_MS);
-            }
+        const base = graph.nodes.some((node) => kept.has(node.key)) ? MOVE_MS : 0;
+        /** 親と自分の画像だけを待つ。遅い画像があっても、関係のない枝は先に生える。 */
+        const grow = async (index: number, step: number, parent?: Promise<void>) => {
+            const image = element.querySelector<HTMLImageElement>(`[data-node-index="${index}"] img`);
+            await Promise.all([
+                sleep(base + step * STAGGER_MS),
+                parent?.then(() => sleep(STAGGER_MS)),
+                Promise.race([image?.decode().catch(() => undefined), deadline]),
+            ]);
+            if (!cancelled) setGrown((current) => new Set(current).add(index));
         };
-        void grow();
+        // edges は親から子の順に並ぶため、親は必ず先に登録されている。
+        const growing = new Map([[0, grow(0, 0)]]);
+        for (const [i, [parent, child]] of graph.edges.entries()) {
+            growing.set(child, grow(child, i + 1, growing.get(parent)));
+        }
         return () => {
             cancelled = true;
         };
-    }, [seen, order, graph.nodes, kept]);
+    }, [seen, graph, kept]);
 
     if (graph.nodes.length < 2) return null;
 
@@ -311,21 +315,32 @@ export default function BlogRelatedGraph({ graph }: BlogRelatedGraphProps) {
                 <div ref={graphRef} className={styles.graph}>
                     <div className={styles.canvas} style={{ height: graph.height }}>
                         <svg aria-hidden="true" width={graph.width} height={graph.height} className={styles.svg}>
-                            {graph.edges.map(([a, b], i) => (
-                                <line
-                                    key={`${a}-${b}`}
-                                    data-related-anim=""
-                                    data-grown={grown > i + 1 || undefined}
-                                    x1={graph.nodes[a]?.x}
-                                    y1={graph.nodes[a]?.y}
-                                    x2={graph.nodes[b]?.x}
-                                    y2={graph.nodes[b]?.y}
-                                    stroke="currentColor"
-                                    pathLength={1}
-                                    strokeDasharray={1}
-                                    className={styles.edge}
-                                />
-                            ))}
+                            {graph.edges.map(([a, b]) => {
+                                const from = graph.nodes[a];
+                                const to = graph.nodes[b];
+                                if (!from || !to) return null;
+                                const [start, end] = trimEdge(
+                                    from,
+                                    to,
+                                    a === 0 ? CURRENT_RADIUS : NODE_RADIUS,
+                                    NODE_RADIUS,
+                                );
+                                return (
+                                    <line
+                                        key={`${a}-${b}`}
+                                        data-related-anim=""
+                                        data-grown={grown.has(b) || undefined}
+                                        x1={start.x}
+                                        y1={start.y}
+                                        x2={end.x}
+                                        y2={end.y}
+                                        stroke="currentColor"
+                                        pathLength={1}
+                                        strokeDasharray={1}
+                                        className={styles.edge}
+                                    />
+                                );
+                            })}
                         </svg>
                         {graph.nodes.map((node, i) => {
                             const isSlide = node.kind === "slide";
@@ -335,7 +350,7 @@ export default function BlogRelatedGraph({ graph }: BlogRelatedGraphProps) {
                             const commonProps = {
                                 "data-related-anim": "",
                                 "data-node-index": i,
-                                "data-grown": kept.has(node.key) || grown > order.indexOf(i) || undefined,
+                                "data-grown": kept.has(node.key) || grown.has(i) || undefined,
                                 "data-kept": kept.has(node.key) || undefined,
                                 "data-view-transition": "node",
                                 "data-kind": node.kind,
@@ -347,7 +362,7 @@ export default function BlogRelatedGraph({ graph }: BlogRelatedGraphProps) {
                                     left: node.x,
                                     top: node.y,
                                     viewTransitionName: viewTransitionName("node", node.key),
-                                    animationDelay: i === 0 ? "0ms" : `${EDGE_MS}ms`,
+                                    animationDelay: i === 0 ? "0ms" : `${NODE_DELAY_MS}ms`,
                                 },
                                 onMouseEnter: () => setActive(label),
                                 onMouseLeave: () => setActive(null),

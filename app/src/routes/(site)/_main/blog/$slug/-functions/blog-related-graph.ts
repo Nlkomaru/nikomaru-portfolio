@@ -37,7 +37,7 @@ export interface BlogRelatedGraph {
     height: number;
 }
 
-export const GRAPH_WIDTH = 240;
+export const GRAPH_WIDTH = 272;
 export const GRAPH_HEIGHT = 150;
 const PADDING = 22;
 const EPS = 1e-6;
@@ -246,6 +246,22 @@ export function relaxPlanar(initialPoints: readonly Point[], edges: readonly [nu
     }
 
     return points;
+}
+
+/**
+ * 線を丸の縁から縁までに縮める。中心から引くと両端が丸に隠れ、伸びる様子が見えない。
+ * 縁が重なるほど近い場合は長さ 0 になる。
+ */
+export function trimEdge(from: Point, to: Point, fromRadius: number, toRadius: number): [Point, Point] {
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const distance = Math.max(Math.hypot(dx, dy), 1);
+    const start = Math.min(fromRadius / distance, 1);
+    const end = Math.max(1 - toRadius / distance, start);
+    return [
+        { x: from.x + dx * start, y: from.y + dy * start },
+        { x: from.x + dx * end, y: from.y + dy * end },
+    ];
 }
 
 export function decodeInt8Base64(b64: string): Int8Array | null {
