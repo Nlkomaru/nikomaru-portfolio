@@ -32,13 +32,8 @@ const slideCardThumbnailStyles = sva({
             color: "inherit",
             outline: "none",
             transition: "transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease",
-            _hover: {
-                // transform: "translateY(-1px)",
+            _groupHover: {
                 boxShadow: "sm",
-                // "& img": {
-                //     opacity: 1,
-                //     transform: "scale(1.03)",
-                // },
             },
             _focusVisible: {
                 boxShadow: "0 0 0 2px token(colors.bg.canvas), 0 0 0 4px token(colors.border.outline)",
@@ -84,13 +79,7 @@ export default function SlideCardThumbnail({ slide, metaLabel, onReady }: SlideC
     return (
         <>
             <span className={styles.metaText}>{metaLabel}</span>
-            <a
-                href={slide.slideUrl}
-                className={styles.imageLink}
-                target={"_blank"}
-                rel={"noopener noreferrer"}
-                aria-label={`${slide.title} — open slides`}
-            >
+            <div className={styles.imageLink} aria-hidden="true">
                 <span className={styles.fallback} style={fallbackStyle} aria-hidden="true" />
                 {slide.thumbnailImage ? (
                     <img
@@ -107,7 +96,7 @@ export default function SlideCardThumbnail({ slide, metaLabel, onReady }: SlideC
                         onError={onReady}
                     />
                 ) : null}
-            </a>
+            </div>
         </>
     );
 }

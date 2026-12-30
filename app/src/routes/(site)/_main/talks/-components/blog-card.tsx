@@ -31,16 +31,6 @@ const blogCardStyles = sva({
             px: { base: "1", md: "2" },
             borderTopWidth: "1px",
             borderColor: "border.muted",
-            transition: "background-color 0.2s ease",
-            "&[data-highlighted='true']": {
-                bg: "bg.subtle",
-            },
-            "&[data-related='true']": {
-                bg: "red.50/50",
-                _dark: {
-                    bg: "red.950/25",
-                },
-            },
         },
         main: {
             display: "flex",
@@ -49,6 +39,14 @@ const blogCardStyles = sva({
             justifyContent: "space-between",
             minWidth: 0,
             gap: { base: "3", md: "4" },
+            textDecoration: "none",
+            color: "inherit",
+            outline: "none",
+            _focusVisible: {
+                outline: "2px solid",
+                outlineColor: "colorPalette.focusRing",
+                outlineOffset: "2px",
+            },
         },
         left: {
             display: "flex",
@@ -107,13 +105,13 @@ const blogCardStyles = sva({
             backgroundPosition: "0 100%",
             backgroundSize: "0% 2px",
             transition: "background-size 0.3s ease, opacity 0.15s ease",
-            _hover: {
+            _dark: {
+                backgroundImage: "linear-gradient({colors.red.500}, {colors.red.500})",
+            },
+            _groupHover: {
                 backgroundSize: "100% 2px",
             },
-            _focusVisible: {
-                outline: "2px solid",
-                outlineColor: "colorPalette.focusRing",
-                outlineOffset: "2px",
+            _groupFocusVisible: {
                 backgroundSize: "100% 2px",
             },
         },
@@ -145,7 +143,7 @@ const blogCardStyles = sva({
             borderColor: "border.default",
             overflow: "hidden",
             lineHeight: 0,
-            _hover: {
+            _groupHover: {
                 boxShadow: "sm",
             },
         },
@@ -195,12 +193,9 @@ function formatShortDate(raw: string | null): string {
 interface BlogCardProps {
     post: BlogPostSummary;
     index: number;
-    isHighlighted?: boolean;
-    isRelated?: boolean;
-    onHoverChange?: (active: boolean) => void;
 }
 
-export default function BlogCard({ post, index, isHighlighted, isRelated, onHoverChange }: BlogCardProps) {
+export default function BlogCard({ post, index }: BlogCardProps) {
     const styles = blogCardStyles();
     const rootRef = useRef<HTMLDivElement | null>(null);
     const inView = useInView(rootRef, { once: true, margin: "-8% 0px" });
@@ -209,18 +204,12 @@ export default function BlogCard({ post, index, isHighlighted, isRelated, onHove
         <motion.div
             ref={rootRef}
             className={styles.root}
-            data-highlighted={isHighlighted || undefined}
-            data-related={isRelated || undefined}
-            onMouseEnter={() => onHoverChange?.(true)}
-            onMouseLeave={() => onHoverChange?.(false)}
-            onFocus={() => onHoverChange?.(true)}
-            onBlur={() => onHoverChange?.(false)}
             variants={blogCardMotion}
             initial="hidden"
             animate={inView ? "show" : "hidden"}
             layout="position"
         >
-            <div className={styles.main}>
+            <Link to="/blog/$slug" params={{ slug: post.slug }} className={`group ${styles.main}`}>
                 <div className={styles.left}>
                     <div className={styles.indexCol}>
                         <span className={styles.indexText}>{String(index + 1).padStart(2, "0")}</span>
@@ -229,19 +218,12 @@ export default function BlogCard({ post, index, isHighlighted, isRelated, onHove
                         <span className={styles.dateText}>{formatShortDate(post.created)}</span>
                     </div>
                     <div className={styles.textCol}>
-                        <Link to="/blog/$slug" params={{ slug: post.slug }} className={styles.titleLink}>
-                            {post.title || post.slug}
-                        </Link>
+                        <span className={styles.titleLink}>{post.title || post.slug}</span>
                     </div>
                 </div>
                 <div className={styles.right}>
                     <span className={styles.metaText}>{m["talks.blogBadge"]()}</span>
-                    <Link
-                        to="/blog/$slug"
-                        params={{ slug: post.slug }}
-                        className={styles.thumbLink}
-                        aria-label={post.title || post.slug}
-                    >
+                    <span className={styles.thumbLink} aria-hidden="true">
                         {post.thumbnailUrl ? (
                             <img
                                 src={post.thumbnailUrl}
@@ -253,13 +235,11 @@ export default function BlogCard({ post, index, isHighlighted, isRelated, onHove
                                 className={styles.thumbImage}
                             />
                         ) : (
-                            <span className={styles.thumbFallback} aria-hidden="true">
-                                {m["talks.blogBadge"]()}
-                            </span>
+                            <span className={styles.thumbFallback}>{m["talks.blogBadge"]()}</span>
                         )}
-                    </Link>
+                    </span>
                 </div>
-            </div>
+            </Link>
         </motion.div>
     );
 }

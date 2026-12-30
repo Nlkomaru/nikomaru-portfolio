@@ -66,19 +66,9 @@ interface TalksYearGroupProps {
     year: number;
     entries: ArchiveEntry[];
     countLabel: string;
-    activeKey?: string | null;
-    relatedKeys?: ReadonlySet<string>;
-    onActiveChange?: (key: string | null) => void;
 }
 
-export default function TalksYearGroup({
-    year,
-    entries,
-    countLabel,
-    activeKey,
-    relatedKeys,
-    onActiveChange,
-}: TalksYearGroupProps) {
+export default function TalksYearGroup({ year, entries, countLabel }: TalksYearGroupProps) {
     const styles = talksYearGroupStyles();
 
     return (
@@ -88,30 +78,13 @@ export default function TalksYearGroup({
                 <span className={styles.count}>{countLabel}</span>
             </div>
             <div className={styles.body}>
-                {entries.map((entry, index) => {
-                    const isHighlighted = activeKey === entry.key;
-                    const isRelated = relatedKeys?.has(entry.key) ?? false;
-                    const handleHover = (active: boolean) => onActiveChange?.(active ? entry.key : null);
-                    return entry.kind === "slide" ? (
-                        <SlideCard
-                            key={entry.key}
-                            slide={entry.slide}
-                            index={index}
-                            isHighlighted={isHighlighted}
-                            isRelated={isRelated}
-                            onHoverChange={handleHover}
-                        />
+                {entries.map((entry, index) =>
+                    entry.kind === "slide" ? (
+                        <SlideCard key={entry.key} slide={entry.slide} index={index} />
                     ) : (
-                        <BlogCard
-                            key={entry.key}
-                            post={entry.post}
-                            index={index}
-                            isHighlighted={isHighlighted}
-                            isRelated={isRelated}
-                            onHoverChange={handleHover}
-                        />
-                    );
-                })}
+                        <BlogCard key={entry.key} post={entry.post} index={index} />
+                    ),
+                )}
             </div>
         </motion.section>
     );

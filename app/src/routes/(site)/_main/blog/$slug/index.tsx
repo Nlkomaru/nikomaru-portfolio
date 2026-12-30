@@ -8,9 +8,10 @@ import { blogCanonicalUrl, formatBlogDateDisplay } from "@/routes/-functions/blo
 import { getBlogEmbeddings, getBlogPost, getBlogPosts } from "@/routes/-functions/blog-server";
 import { buildPageHead, SITE_ORIGIN } from "../../../../-functions/seo";
 import { getSlideEmbeddings, getSlides } from "../../talks/-functions/get-slides";
-import { findUnifiedRelatedItems, type UnifiedRelatedItem } from "../../talks/-functions/talks-graph";
 import BlogCitation from "./-components/blog-citation";
 import BlogMarkdown from "./-components/blog-markdown";
+import BlogRelatedGraph from "./-components/blog-related-graph";
+import { buildBlogRelatedGraph } from "./-functions/blog-related-graph";
 
 const blogDetailStyles = sva({
     slots: [
@@ -181,25 +182,14 @@ export const Route = createFileRoute("/(site)/_main/blog/$slug/")({
             throw notFound();
         }
         const publicSlides = slides.filter((slide) => slide.type === "public");
-        const unifiedRelated = findUnifiedRelatedItems({
-            targetKey: `blog:${post.uuid}`,
+        const relatedGraph = buildBlogRelatedGraph({
+            currentPost: post,
             slides: publicSlides,
             blogPosts,
             slideEmbeddings,
             blogEmbeddings,
-            limit: 5,
         });
-        const relatedItems: UnifiedRelatedItem[] =
-            unifiedRelated.length > 0
-                ? unifiedRelated
-                : post.related.map((item) => ({
-                      kind: "blog" as const,
-                      key: `blog:${item.uuid}`,
-                      idOrSlug: item.slug,
-                      title: item.title,
-                      score: 0,
-                  }));
-        return { ...post, relatedItems };
+        return { ...post, relatedGraph };
     },
     headers: () => ({
         "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600",
@@ -307,56 +297,12 @@ function BlogPostPage() {
                     </section>
                 ) : null}
 
-                {post.relatedItems.length > 0 ? (
+                {post.relatedGraph.nodes.length >= 2 ? (
                     <section aria-labelledby="blog-related-heading" className={styles.section}>
                         <h2 id="blog-related-heading" className={styles.sectionHeading}>
                             {m["blog.relatedHeading"]()}
                         </h2>
-                        <ul className={styles.relatedList}>
-                            {post.relatedItems.map((item) => (
-                                <li key={item.key}>
-                                    {item.kind === "slide" ? (
-                                        <Link
-                                            to="/slide/$"
-                                            params={{ _splat: item.idOrSlug }}
-                                            className={styles.relatedLink}
-                                        >
-                                            <span
-                                                aria-hidden="true"
-                                                style={{
-                                                    display: "inline-block",
-                                                    width: 8,
-                                                    height: 8,
-                                                    borderRadius: 1,
-                                                    border: "1.5px solid currentColor",
-                                                    flexShrink: 0,
-                                                }}
-                                            />
-                                            <span>{item.title || item.idOrSlug}</span>
-                                        </Link>
-                                    ) : (
-                                        <Link
-                                            to="/blog/$slug"
-                                            params={{ slug: item.idOrSlug }}
-                                            className={styles.relatedLink}
-                                        >
-                                            <span
-                                                aria-hidden="true"
-                                                style={{
-                                                    display: "inline-block",
-                                                    width: 8,
-                                                    height: 8,
-                                                    borderRadius: 9999,
-                                                    border: "1.5px solid currentColor",
-                                                    flexShrink: 0,
-                                                }}
-                                            />
-                                            <span>{item.title || item.idOrSlug}</span>
-                                        </Link>
-                                    )}
-                                </li>
-                            ))}
-                        </ul>
+                        <BlogRelatedGraph graph={post.relatedGraph} />
                     </section>
                 ) : null}
 
