@@ -1,7 +1,13 @@
 import { motion } from "motion/react";
 import { sva } from "styled-system/css";
+import type { BlogPostSummary } from "@/routes/-functions/blog";
 import type { Slide } from "../-types/slide";
+import BlogCard from "./blog-card";
 import SlideCard from "./slide-card";
+
+export type ArchiveEntry =
+    | { kind: "slide"; key: string; sortDate: string; slide: Slide }
+    | { kind: "blog"; key: string; sortDate: string; post: BlogPostSummary };
 
 const talksYearGroupStyles = sva({
     slots: ["group", "header", "yearLabel", "count", "body"],
@@ -58,11 +64,21 @@ const talksYearGroupMotion = {
 
 interface TalksYearGroupProps {
     year: number;
-    slides: Slide[];
+    entries: ArchiveEntry[];
     countLabel: string;
+    activeKey?: string | null;
+    relatedKeys?: ReadonlySet<string>;
+    onActiveChange?: (key: string | null) => void;
 }
 
-export default function TalksYearGroup({ year, slides, countLabel }: TalksYearGroupProps) {
+export default function TalksYearGroup({
+    year,
+    entries,
+    countLabel,
+    activeKey,
+    relatedKeys,
+    onActiveChange,
+}: TalksYearGroupProps) {
     const styles = talksYearGroupStyles();
 
     return (
@@ -72,9 +88,30 @@ export default function TalksYearGroup({ year, slides, countLabel }: TalksYearGr
                 <span className={styles.count}>{countLabel}</span>
             </div>
             <div className={styles.body}>
-                {slides.map((slide, index) => (
-                    <SlideCard key={slide.id} slide={slide} index={index} />
-                ))}
+                {entries.map((entry, index) => {
+                    const isHighlighted = activeKey === entry.key;
+                    const isRelated = relatedKeys?.has(entry.key) ?? false;
+                    const handleHover = (active: boolean) => onActiveChange?.(active ? entry.key : null);
+                    return entry.kind === "slide" ? (
+                        <SlideCard
+                            key={entry.key}
+                            slide={entry.slide}
+                            index={index}
+                            isHighlighted={isHighlighted}
+                            isRelated={isRelated}
+                            onHoverChange={handleHover}
+                        />
+                    ) : (
+                        <BlogCard
+                            key={entry.key}
+                            post={entry.post}
+                            index={index}
+                            isHighlighted={isHighlighted}
+                            isRelated={isRelated}
+                            onHoverChange={handleHover}
+                        />
+                    );
+                })}
             </div>
         </motion.section>
     );
