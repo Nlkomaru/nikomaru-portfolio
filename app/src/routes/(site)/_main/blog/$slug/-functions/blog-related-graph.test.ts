@@ -5,6 +5,8 @@ import {
     buildBlogRelatedGraph,
     countCrossings,
     GRAPH_HEIGHT,
+    layoutClearance,
+    layoutTree,
     trimEdge,
     GRAPH_WIDTH,
     selectBlogRelatedItems,
@@ -157,6 +159,27 @@ test("trimEdge runs from rim to rim and never reverses", () => {
     ]);
     const [start, end] = trimEdge({ x: 0, y: 0 }, { x: 30, y: 0 }, 20, 16);
     expect(end).toEqual(start);
+});
+
+test("keeps every possible tree roomy, uncrossed, and inside the graph area", () => {
+    const check = (edges: [number, number][]) => {
+        const { points } = layoutTree(edges.length + 1, edges);
+        const shape = JSON.stringify(edges);
+        expect(countCrossings(points, edges), shape).toBe(0);
+        // ノードの直径 28px と両端の隙間を除いても、線が十分に見える長さ。
+        expect(layoutClearance(points, edges), shape).toBeGreaterThan(50);
+        for (const { x, y } of points) {
+            expect(x >= 0 && x <= GRAPH_WIDTH && y >= 0 && y <= GRAPH_HEIGHT, shape).toBe(true);
+        }
+    };
+    const grow = (edges: [number, number][]) => {
+        if (edges.length > 0) check(edges);
+        if (edges.length === 5) return;
+        for (let parent = 0; parent <= edges.length; parent++) {
+            grow([...edges, [parent, edges.length + 1]]);
+        }
+    };
+    grow([]);
 });
 
 describe("buildBlogRelatedGraph", () => {

@@ -41,6 +41,8 @@ export const GRAPH_WIDTH = 272;
 export const GRAPH_HEIGHT = 150;
 const PADDING = 22;
 const EPS = 1e-6;
+/** 試す曲げ角（ラジアン）。 */
+const BENDS = [0.3, 0.6, 0.9, 1.2, -0.6, -0.9];
 
 function cross(o: Point, a: Point, b: Point): number {
     return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
@@ -99,6 +101,7 @@ export function planarTreeInitialPoints(
     edges: readonly [number, number][],
     spreadX: number,
     spreadY: number,
+    bend = 0,
 ): Point[] {
     const adj: number[][] = Array.from({ length: count }, () => []);
     for (const [a, b] of edges) {
@@ -137,7 +140,7 @@ export function planarTreeInitialPoints(
     }
 
     const points: Point[] = Array.from({ length: count }, () => ({ x: 0, y: 0 }));
-    const place = (u: number, angleStart: number, angleEnd: number, radius: number) => {
+    const place = (u: number, angleStart: number, angleEnd: number, radius: number, turn: number) => {
         const kids = children[u] ?? [];
         const origin = points[u];
         if (!origin || kids.length === 0) return;
@@ -145,18 +148,19 @@ export function planarTreeInitialPoints(
         let cursor = angleStart;
         for (const v of kids) {
             const share = ((angleEnd - angleStart) * (weight[v] ?? 1)) / Math.max(total, 1);
-            const mid = cursor + share / 2;
+            // 分岐のない鎖は一直線に並ぶため、左右交互に曲げる。
+            const mid = cursor + share / 2 + (kids.length === 1 ? bend * turn : 0);
             const target = points[v];
             if (target) {
                 target.x = origin.x + Math.cos(mid) * radius * spreadX;
                 target.y = origin.y + Math.sin(mid) * radius * spreadY;
             }
-            place(v, cursor, cursor + share, radius * 0.92);
+            place(v, cursor, cursor + share, radius * 0.92, -turn);
             cursor += share;
         }
     };
 
-    place(0, 0, Math.PI * 2, 1);
+    place(0, 0, Math.PI * 2, 1, 1);
     return points;
 }
 
@@ -189,14 +193,24 @@ function createsCrossing(
     return false;
 }
 
+/** 辺を交差させずに、描画領域の中でノードどうしを離す。 */
 export function relaxPlanar(initialPoints: readonly Point[], edges: readonly [number, number][]): Point[] {
     const count = initialPoints.length;
-    const points = initialPoints.map((p) => ({ x: p.x, y: p.y }));
+    const points = fit(initialPoints).points.map((p) => ({
+        x: p.x - GRAPH_WIDTH / 2,
+        y: p.y - GRAPH_HEIGHT / 2,
+    }));
+    const maxX = GRAPH_WIDTH / 2 - PADDING;
+    const maxY = GRAPH_HEIGHT / 2 - PADDING;
+    const inside = (x: number, y: number): Point => ({
+        x: Math.min(Math.max(x, -maxX), maxX),
+        y: Math.min(Math.max(y, -maxY), maxY),
+    });
     const steps = 260;
     const repulsion = 6000;
     const maxRepulsion = 10;
     const gravityY = 0.04;
-    const springLength = 52;
+    const springLength = 60;
     const springStrength = 0.15;
 
     for (let step = 0; step < steps; step++) {
@@ -231,13 +245,13 @@ export function relaxPlanar(initialPoints: readonly Point[], edges: readonly [nu
                 fy += dy * f;
             }
 
-            const full: Point = { x: p.x + fx * cooling, y: p.y + fy * cooling };
+            const full = inside(p.x + fx * cooling, p.y + fy * cooling);
             if (!createsCrossing(i, full, points, edges)) {
                 p.x = full.x;
                 p.y = full.y;
                 continue;
             }
-            const half: Point = { x: p.x + fx * cooling * 0.5, y: p.y + fy * cooling * 0.5 };
+            const half = inside(p.x + fx * cooling * 0.5, p.y + fy * cooling * 0.5);
             if (!createsCrossing(i, half, points, edges)) {
                 p.x = half.x;
                 p.y = half.y;
@@ -292,6 +306,45 @@ export function cosineInt8(a: Int8Array, b: Int8Array): number {
     }
     const denom = Math.sqrt(na * nb);
     return denom > 0 ? dot / denom : 0;
+}
+
+/** 点から線分までの距離。 */
+function distanceToSegment(p: Point, a: Point, b: Point): number {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const length2 = Math.max(dx * dx + dy * dy, EPS);
+    const t = Math.min(Math.max(((p.x - a.x) * dx + (p.y - a.y) * dy) / length2, 0), 1);
+    return Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t);
+}
+
+/** 最も窮屈な箇所の広さ。辺の長さと、ノードと無関係な辺との距離のうち最小のもの。 */
+export function layoutClearance(points: readonly Point[], edges: readonly [number, number][]): number {
+    let clearance = Infinity;
+    for (const [a, b] of edges) {
+        const pa = points[a];
+        const pb = points[b];
+        if (!pa || !pb) continue;
+        clearance = Math.min(clearance, Math.hypot(pa.x - pb.x, pa.y - pb.y));
+        for (const [i, p] of points.entries()) {
+            if (i !== a && i !== b) clearance = Math.min(clearance, distanceToSegment(p, pa, pb));
+        }
+    }
+    return clearance;
+}
+
+/** 鎖の曲げ方を変えて配置し、最もゆとりのあるものを選ぶ。乱数を使わないので、同じ木は常に同じ形になる。 */
+export function layoutTree(count: number, edges: readonly [number, number][]): { points: Point[]; height: number } {
+    let best = { points: [] as Point[], height: 0 };
+    let bestClearance = -1;
+    for (const bend of BENDS) {
+        const candidate = fit(relaxPlanar(planarTreeInitialPoints(count, edges, 42, 32, bend), edges));
+        const clearance = layoutClearance(candidate.points, edges);
+        if (clearance > bestClearance) {
+            best = candidate;
+            bestClearance = clearance;
+        }
+    }
+    return best;
 }
 
 /** 横は描画領域の中央に置き、はみ出す場合だけ縮める。高さは図に合わせ、キャプションとの間に空きを作らない。 */
@@ -500,9 +553,7 @@ export function buildBlogRelatedGraph(input: {
         connectedSet.add(bestTo);
     }
 
-    const initial = planarTreeInitialPoints(items.length, edges, 42, 32);
-    const relaxed = relaxPlanar(initial, edges);
-    const { points, height } = fit(relaxed);
+    const { points, height } = layoutTree(items.length, edges);
 
     return {
         nodes: items.map((item, i) => ({
