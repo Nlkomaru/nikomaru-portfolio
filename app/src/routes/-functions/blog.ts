@@ -234,23 +234,30 @@ export function parseBibtexSummary(id: string, bibtex: string): BlogReference {
     return { id, title, authors, venue, year, url };
 }
 
-/** 記事の引用用 BibTeX (`@misc`) を生成する。 */
+const BIBTEX_MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+
+/** LaTeX で特別な意味を持つ文字を、そのまま印字される形にする。 */
+function escapeLatex(text: string): string {
+    const commands: Record<string, string> = {
+        "\\": "\\textbackslash{}",
+        "~": "\\textasciitilde{}",
+        "^": "\\textasciicircum{}",
+    };
+    return text.replace(/[\\~^{}%&#$_]/g, (char) => commands[char] ?? `\\${char}`);
+}
+
+/** 記事の引用用 BibTeX (`@misc`) を生成する。引用キー以外は blog.nikomaru.dev と同じ書式。 */
 export function toBlogBibtex(post: { slug: string; title: string; created: string | null }): string {
-    const dateOnly = formatBlogDateIso(post.created);
-    const year = dateOnly ? dateOnly.slice(0, 4) : "";
-    const month = dateOnly ? String(Number(dateOnly.slice(5, 7))) : "";
-    const url = blogCanonicalUrl(post.slug);
-    const safeTitle = (post.title || post.slug).replace(/[{}]/g, "");
-    const lines = [
-        `@misc{nikomaru_${post.slug},`,
-        `  author = {Nikomaru},`,
-        `  title = {{${safeTitle}}},`,
-        `  howpublished = {\\url{${url}}},`,
-        ...(year ? [`  year = {${year}},`] : []),
-        ...(month ? [`  month = {${month}},`] : []),
-        `}`,
+    const [year, month] = formatBlogDateIso(post.created)?.split("-") ?? [];
+    const fields = [
+        "author = {Nikomaru}",
+        `title = {${escapeLatex(post.title || post.slug)}}`,
+        ...(year ? [`year = {${year}}`, `month = ${BIBTEX_MONTHS[Number(month) - 1]}`] : []),
+        `url = {${blogCanonicalUrl(post.slug)}}`,
     ];
-    return lines.join("\n");
+    // 引用キーに使えない文字（パーセントエンコードの % など）は落とす。
+    const key = `nikomaru_${post.slug.replace(/[^0-9A-Za-z-]/g, "")}`;
+    return `@misc{${key},\n${fields.map((field) => `  ${field},\n`).join("")}}`;
 }
 
 /** 記事詳細を LLM・ツール向けの標準 Markdown 文字列に整形する。 */

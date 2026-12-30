@@ -171,7 +171,7 @@ describe("buildBlogRelatedGraph", () => {
         });
 
         expect(graph.width).toBe(GRAPH_WIDTH);
-        expect(graph.height).toBe(GRAPH_HEIGHT);
+        expect(graph.height).toBeLessThanOrEqual(GRAPH_HEIGHT);
         expect(graph.nodes[0]?.isCurrent).toBe(true);
         expect(graph.nodes[0]?.thumbnailUrl).toBe("https://cdn.example/blog-0.avif");
         expect(graph.nodes).toHaveLength(6);

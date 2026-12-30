@@ -1,5 +1,5 @@
 import { motion, useInView } from "motion/react";
-import { useCallback, useRef, useState } from "react";
+import { useRef } from "react";
 import { sva } from "styled-system/css";
 import type { Slide } from "../-types/slide";
 import SlideCardBody from "./slide-card-body";
@@ -94,8 +94,6 @@ function formatMeta(slide: Slide): string {
 export default function SlideCard({ slide, index }: SlideCardProps) {
     const styles = slideCardStyles();
     const rootRef = useRef<HTMLDivElement | null>(null);
-    const [ready, setReady] = useState(!slide.thumbnailImage);
-    const markReady = useCallback(() => setReady(true), []);
     const inView = useInView(rootRef, { once: true, margin: "-8% 0px" });
 
     const indexLabel = String(index + 1).padStart(2, "0");
@@ -108,7 +106,7 @@ export default function SlideCard({ slide, index }: SlideCardProps) {
             className={`group ${styles.root}`}
             variants={slideCardMotion}
             initial="hidden"
-            animate={ready && inView ? "show" : "hidden"}
+            animate={inView ? "show" : "hidden"}
             layout="position"
         >
             <div className={styles.main}>
@@ -116,7 +114,7 @@ export default function SlideCard({ slide, index }: SlideCardProps) {
                     <SlideCardBody slide={slide} indexLabel={indexLabel} dateLabel={dateLabel} />
                 </div>
                 <div className={styles.right}>
-                    <SlideCardThumbnail slide={slide} metaLabel={metaLabel} onReady={markReady} />
+                    <SlideCardThumbnail slide={slide} metaLabel={metaLabel} />
                 </div>
             </div>
         </motion.div>

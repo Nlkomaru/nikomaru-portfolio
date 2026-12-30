@@ -193,7 +193,14 @@ export default function BlogMarkdown({ markdown }: { markdown: string }) {
                     h2: ({ children }) => <h2 className={styles.heading2}>{children}</h2>,
                     h3: ({ children }) => <h3 className={styles.heading3}>{children}</h3>,
                     h4: ({ children }) => <h4 className={styles.heading4}>{children}</h4>,
-                    p: ({ children }) => <p className={styles.paragraph}>{children}</p>,
+                    // 画像は div で描くため、p に入れると不正な HTML になりハイドレーションが失敗する。
+                    p: ({ children, node }) => {
+                        const hasImage = node?.children.some(
+                            (child) => child.type === "element" && child.tagName === "img",
+                        );
+                        const Tag = hasImage ? "div" : "p";
+                        return <Tag className={styles.paragraph}>{children}</Tag>;
+                    },
                     a: ({ children, href }) => {
                         if (href?.startsWith("#ref-")) {
                             return (
