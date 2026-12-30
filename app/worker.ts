@@ -6,9 +6,10 @@ import { formatBlogPostMarkdown } from "./src/routes/-functions/blog";
 import { loadBlogPostInternal } from "./src/routes/-functions/blog-server";
 
 const BLOG_MARKDOWN_ROUTE = /^\/blog\/([^/]+)\.md$/;
+const SLIDE_STATIC_ASSET_ROUTE = /^\/slide\/.+\.(?:avif|webp|png|jpe?g|gif|svg|ico|woff2?|css|js|json|pdf)$/i;
 
-function isMachineEndpoint(pathname: string): boolean {
-    return pathname === "/llms.txt" || pathname === "/sitemap.xml";
+function shouldBypassParaglide(pathname: string): boolean {
+    return pathname === "/llms.txt" || pathname === "/sitemap.xml" || SLIDE_STATIC_ASSET_ROUTE.test(pathname);
 }
 
 export default {
@@ -37,7 +38,7 @@ export default {
                 },
             });
         }
-        if (isMachineEndpoint(pathname)) {
+        if (shouldBypassParaglide(pathname)) {
             return handler.fetch(request, { context: env });
         }
         return paraglideMiddleware(request, () => handler.fetch(request, { context: env }));

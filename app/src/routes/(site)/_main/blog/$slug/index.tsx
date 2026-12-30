@@ -31,6 +31,7 @@ const blogDetailStyles = sva({
     ],
     base: {
         root: {
+            position: "relative",
             minH: { base: "calc(100dvh - 3.5rem)", md: "100dvh" },
             bg: "bg.canvas",
         },
@@ -200,12 +201,22 @@ export const Route = createFileRoute("/(site)/_main/blog/$slug/")({
                 ...(loaderData.thumbnailUrl ? { image: loaderData.thumbnailUrl } : {}),
             },
         });
+        const preloadLinks = Array.from(
+            new Set(
+                loaderData.relatedGraph.nodes
+                    .map((node) => node.thumbnailUrl)
+                    .filter((url): url is string => Boolean(url)),
+            ),
+        ).map((href) => ({ rel: "preload", as: "image", href }));
         return {
             ...seo,
             meta: seo.meta.map((item) =>
                 "property" in item && item.property === "og:url" ? { ...item, content: canonical } : item,
             ),
-            links: seo.links.map((link) => (link.rel === "canonical" ? { ...link, href: canonical } : link)),
+            links: [
+                ...seo.links.map((link) => (link.rel === "canonical" ? { ...link, href: canonical } : link)),
+                ...preloadLinks,
+            ],
         };
     },
     component: BlogPostPage,
@@ -269,7 +280,7 @@ function BlogPostPage() {
                     </section>
                 ) : null}
 
-                <BlogRelatedGraph graph={post.relatedGraph} />
+                <BlogRelatedGraph key={post.uuid} graph={post.relatedGraph} />
 
                 <div className={styles.divider} />
                 <BlogCitation bibtex={post.bibtex} />

@@ -278,8 +278,8 @@ export function cosineInt8(a: Int8Array, b: Int8Array): number {
     return denom > 0 ? dot / denom : 0;
 }
 
-/** 描画領域の中央に置き、はみ出す場合だけ縮める。 */
-function fit(points: readonly Point[]): Point[] {
+/** 横は描画領域の中央に置き、はみ出す場合だけ縮める。高さは図に合わせ、キャプションとの間に空きを作らない。 */
+function fit(points: readonly Point[]): { points: Point[]; height: number } {
     const xs = points.map((p) => p.x);
     const ys = points.map((p) => p.y);
     const left = Math.min(...xs);
@@ -290,10 +290,13 @@ function fit(points: readonly Point[]): Point[] {
     const scaleX = Math.min(1, (GRAPH_WIDTH - PADDING * 2) / Math.max(right - left, 1));
     const scaleY = Math.min(1, (GRAPH_HEIGHT - PADDING * 2) / Math.max(bottom - top, 1));
 
-    return points.map((p) => ({
-        x: Math.round(GRAPH_WIDTH / 2 + (p.x - (left + right) / 2) * scaleX),
-        y: Math.round(GRAPH_HEIGHT / 2 + (p.y - (top + bottom) / 2) * scaleY),
-    }));
+    return {
+        points: points.map((p) => ({
+            x: Math.round(GRAPH_WIDTH / 2 + (p.x - (left + right) / 2) * scaleX),
+            y: Math.round(PADDING + (p.y - top) * scaleY),
+        })),
+        height: Math.round(PADDING * 2 + (bottom - top) * scaleY),
+    };
 }
 
 /**
@@ -483,16 +486,16 @@ export function buildBlogRelatedGraph(input: {
 
     const initial = planarTreeInitialPoints(items.length, edges, 42, 32);
     const relaxed = relaxPlanar(initial, edges);
-    const points = fit(relaxed);
+    const { points, height } = fit(relaxed);
 
     return {
         nodes: items.map((item, i) => ({
             ...item,
             x: points[i]?.x ?? Math.round(GRAPH_WIDTH / 2),
-            y: points[i]?.y ?? Math.round(GRAPH_HEIGHT / 2),
+            y: points[i]?.y ?? Math.round(height / 2),
         })),
         edges,
         width: GRAPH_WIDTH,
-        height: GRAPH_HEIGHT,
+        height,
     };
 }

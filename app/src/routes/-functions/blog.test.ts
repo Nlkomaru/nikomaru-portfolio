@@ -51,6 +51,22 @@ describe("blog helpers", () => {
         expect(result.markdown).toContain('<Cite id="raw" />');
     });
 
+    it("builds a BibTeX entry in the blog.nikomaru.dev format", () => {
+        expect(toBlogBibtex({ slug: "ar6ozewf0n", title: "カメラを買ったよ", created: "2026-01-31T15:00:00Z" }))
+            .toBe(`@misc{nikomaru_ar6ozewf0n,
+  author = {Nikomaru},
+  title = {カメラを買ったよ},
+  year = {2026},
+  month = feb,
+  url = {https://www.nikomaru.dev/blog/ar6ozewf0n},
+}`);
+
+        const undated = toBlogBibtex({ slug: "%E3%81%82", title: "100% {a}_b \\ ~", created: null });
+        expect(undated).toContain("title = {100\\% \\{a\\}\\_b \\textbackslash{} \\textasciitilde{}}");
+        expect(undated).toContain("@misc{nikomaru_E38182,");
+        expect(undated).not.toContain("year");
+    });
+
     it("extracts plain excerpt and parses BibTeX summaries", () => {
         expect(extractBlogExcerpt('# 題名\n<Image id="x" />\n[リンク](https://example.com)だよ')).toBe(
             "題名 リンクだよ",
@@ -68,10 +84,6 @@ describe("blog helpers", () => {
             year: "2026",
             url: "https://example.com",
         });
-        const bib = toBlogBibtex({ slug: "ar6ozewf0n", title: "カメラを買ったよ", created: "2026-02-22" });
-        expect(bib).toContain("https://www.nikomaru.dev/blog/ar6ozewf0n");
-        expect(bib).toContain("year = {2026}");
-
         const md = formatBlogPostMarkdown({
             title: "カメラを買ったよ",
             slug: "ar6ozewf0n",

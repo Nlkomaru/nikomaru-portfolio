@@ -75,7 +75,7 @@ function rewriteSlideHead(response: Response, slideId: string, slideInfo: SlideM
 export const Route = createFileRoute("/(site)/_main/slide/$")({
     server: {
         handlers: {
-            GET: async ({ params }) => {
+            GET: async ({ request, params }) => {
                 const splat = params._splat || "";
                 const segments = splat.split("/").filter(Boolean);
 
@@ -83,12 +83,29 @@ export const Route = createFileRoute("/(site)/_main/slide/$")({
                     return new Response("Not found", { status: 404 });
                 }
 
+                const edgeCache =
+                    typeof caches !== "undefined" && "default" in caches
+                        ? (caches as unknown as { default: Cache }).default
+                        : null;
+                const cacheKey = new Request(request.url, { method: "GET" });
+                const isAssetPath = /\.(?:avif|webp|png|jpe?g|gif|svg|ico|woff2?|css|js|json|pdf)$/i.test(splat);
+
+                if (edgeCache && isAssetPath) {
+                    const cached = await edgeCache.match(cacheKey);
+                    if (cached) {
+                        return cached;
+                    }
+                }
+
                 const headers = new Headers();
                 headers.append("CF-Access-Client-Id", env.CLOUDFLARE_ACCESS_CLIENT_ID);
                 headers.append("CF-Access-Client-Secret", env.CLOUDFLARE_ACCESS_CLIENT_SECRET);
 
                 const slideUrl = resolveSlideR2Url(env.R2_PUBLIC_URL, splat, segments);
-                const res = await fetch(slideUrl, { headers });
+                const res = await fetch(slideUrl, {
+                    headers,
+                    ...(isAssetPath ? { cf: { cacheTtl: 604800, cacheEverything: true } } : {}),
+                } as RequestInit);
 
                 const contentType = res.headers.get("content-type") || "";
 
@@ -105,10 +122,14 @@ export const Route = createFileRoute("/(site)/_main/slide/$")({
                 // 静的アセットにはブラウザ・CDNキャッシュヘッダーを付与
                 const responseHeaders = new Headers(res.headers);
                 responseHeaders.set("Cache-Control", STATIC_CACHE_CONTROL);
-                return new Response(res.body, {
+                const response = new Response(res.body, {
                     status: res.status,
                     headers: responseHeaders,
                 });
+                if (edgeCache && res.ok && isAssetPath) {
+                    await edgeCache.put(cacheKey, response.clone()).catch(() => undefined);
+                }
+                return response;
             },
         },
     },
