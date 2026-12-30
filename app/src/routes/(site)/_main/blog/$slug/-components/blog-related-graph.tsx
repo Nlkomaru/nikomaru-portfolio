@@ -2,16 +2,24 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { sva } from "styled-system/css";
 import { m } from "@/paraglide/messages";
+import { viewTransitionName } from "@/routes/-functions/view-transition-name";
 import type { BlogRelatedGraph as BlogRelatedGraphData, BlogRelatedGraphNode } from "../-functions/blog-related-graph";
 
 /** 線が親から子へ届くまでの時間。子の丸は届いてから現れる。 */
 const EDGE_MS = 280;
 /** 1 つ生えてから次の線が伸び始めるまでの時間。 */
 const STEP_MS = 400;
+/** 前の記事から残ったノードが新しい位置へほぼ移り終わり、線を引き始めるまでの時間。 */
+const MOVE_MS = 340;
+/** 残ったノードへの線を引く間隔。すでに見えているため、画像も出現も待たない。 */
+const KEPT_STEP_MS = 120;
 /** 画像がこの時間内に揃わなければ、待たずに残りを生やす。 */
 const IMAGE_DEADLINE_MS = 4000;
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** 直前の記事の図にあったノード。記事ごとに再マウントされるため、モジュールに持つ。 */
+let previousKeys: ReadonlySet<string> = new Set();
 
 const relatedPostsStyles = sva({
     slots: [
@@ -67,6 +75,9 @@ const relatedPostsStyles = sva({
             mt: { base: "4", xl: "auto" },
             w: "240px",
             pointerEvents: "auto",
+            "& [data-kept]": {
+                animation: "none",
+            },
             "& [data-related-anim]:not([data-grown])": {
                 visibility: "hidden",
                 animation: "none",
@@ -231,7 +242,8 @@ interface BlogRelatedGraphProps {
 /**
  * Matches blog.nikomaru.dev's RelatedPosts image graph:
  * grows one node at a time from the current post outward. Each step waits for that
- * node's thumbnail, draws the edge from its parent, then shows the node.
+ * node's thumbnail, draws the edge from its parent, then shows the node. Nodes that were
+ * already in the previous post's graph slide to their new position instead.
  */
 export default function BlogRelatedGraph({ graph }: BlogRelatedGraphProps) {
     const styles = relatedPostsStyles();
@@ -240,8 +252,16 @@ export default function BlogRelatedGraph({ graph }: BlogRelatedGraphProps) {
     const [seen, setSeen] = useState(false);
     /** 生えた順に数えたノード数。 */
     const [grown, setGrown] = useState(0);
+    const [kept] = useState(previousKeys);
     // edges は親から子の順に並ぶため、そのまま生える順番になる。
     const order = useMemo(() => [0, ...graph.edges.map(([, child]) => child)], [graph.edges]);
+
+    useEffect(() => {
+        previousKeys = new Set(graph.nodes.map((node) => node.key));
+        return () => {
+            previousKeys = new Set();
+        };
+    }, [graph.nodes]);
 
     useEffect(() => {
         const element = graphRef.current;
@@ -266,19 +286,21 @@ export default function BlogRelatedGraph({ graph }: BlogRelatedGraphProps) {
         let cancelled = false;
         const deadline = sleep(IMAGE_DEADLINE_MS);
         const grow = async () => {
+            if (graph.nodes.some((node) => kept.has(node.key))) await sleep(MOVE_MS);
             for (const [step, index] of order.entries()) {
+                const isKept = kept.has(graph.nodes[index]?.key ?? "");
                 const image = element.querySelector<HTMLImageElement>(`[data-node-index="${index}"] img`);
-                await Promise.race([image?.decode().catch(() => undefined), deadline]);
+                if (!isKept) await Promise.race([image?.decode().catch(() => undefined), deadline]);
                 if (cancelled) return;
                 setGrown(step + 1);
-                await sleep(STEP_MS);
+                await sleep(isKept ? KEPT_STEP_MS : STEP_MS);
             }
         };
         void grow();
         return () => {
             cancelled = true;
         };
-    }, [seen, order]);
+    }, [seen, order, graph.nodes, kept]);
 
     if (graph.nodes.length < 2) return null;
 
@@ -313,7 +335,9 @@ export default function BlogRelatedGraph({ graph }: BlogRelatedGraphProps) {
                             const commonProps = {
                                 "data-related-anim": "",
                                 "data-node-index": i,
-                                "data-grown": grown > order.indexOf(i) || undefined,
+                                "data-grown": kept.has(node.key) || grown > order.indexOf(i) || undefined,
+                                "data-kept": kept.has(node.key) || undefined,
+                                "data-view-transition": "node",
                                 "data-kind": node.kind,
                                 "data-current": node.isCurrent || undefined,
                                 "aria-label": label,
@@ -322,6 +346,7 @@ export default function BlogRelatedGraph({ graph }: BlogRelatedGraphProps) {
                                 style: {
                                     left: node.x,
                                     top: node.y,
+                                    viewTransitionName: viewTransitionName("node", node.key),
                                     animationDelay: i === 0 ? "0ms" : `${EDGE_MS}ms`,
                                 },
                                 onMouseEnter: () => setActive(label),
@@ -341,7 +366,13 @@ export default function BlogRelatedGraph({ graph }: BlogRelatedGraphProps) {
                                     <NodeFace node={node} imageClass={imageClass} loading="eager" />
                                 </a>
                             ) : (
-                                <Link key={node.key} to="/blog/$slug" params={{ slug: node.idOrSlug }} {...commonProps}>
+                                <Link
+                                    key={node.key}
+                                    to="/blog/$slug"
+                                    params={{ slug: node.idOrSlug }}
+                                    viewTransition
+                                    {...commonProps}
+                                >
                                     <NodeFace node={node} imageClass={imageClass} loading="eager" />
                                 </Link>
                             );
@@ -376,7 +407,12 @@ export default function BlogRelatedGraph({ graph }: BlogRelatedGraphProps) {
                                     </span>
                                 </a>
                             ) : (
-                                <Link to="/blog/$slug" params={{ slug: node.idOrSlug }} className={styles.listLink}>
+                                <Link
+                                    to="/blog/$slug"
+                                    params={{ slug: node.idOrSlug }}
+                                    viewTransition
+                                    className={styles.listLink}
+                                >
                                     <span aria-hidden="true" className={faceClass}>
                                         <NodeFace node={node} imageClass={imageClass} />
                                     </span>
