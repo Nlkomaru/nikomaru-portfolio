@@ -44,3 +44,57 @@
         scale: 1;
     }
 }
+
+/*
+ * Moving between posts, as on blog.nikomaru.dev: a short cross-fade, while the title that
+ * was clicked travels to its place and the related nodes slide to their new positions.
+ */
+[data-view-transition="title"] {
+    view-transition-class: title;
+}
+[data-view-transition="node"] {
+    view-transition-class: node;
+}
+/* Below xl the graph sits after the article, so there is no position on screen to slide to. */
+@media (width < 1280px) {
+    [data-view-transition="node"] {
+        view-transition-name: none !important;
+    }
+}
+/* One after the other: two texts on top of each other are unreadable. */
+::view-transition-old(root) {
+    animation-duration: 170ms;
+}
+::view-transition-new(root) {
+    animation-duration: 420ms;
+    animation-delay: 130ms;
+}
+::view-transition-group(*.title),
+::view-transition-group(*.node) {
+    animation-duration: 650ms;
+    animation-timing-function: cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+/* A title on both pages: only the new one travels, scaled by its height. */
+::view-transition-old(*.title) {
+    display: none;
+}
+::view-transition-new(*.title) {
+    height: 100%;
+    width: auto;
+    animation: none;
+}
+/* A title on one page only fades with that page. */
+::view-transition-old(*.title):only-child {
+    display: block;
+    animation-duration: 170ms;
+}
+::view-transition-new(*.title):only-child {
+    animation: 420ms ease 130ms both -ua-view-transition-fade-in;
+}
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}

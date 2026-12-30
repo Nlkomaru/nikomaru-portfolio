@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { motion, useInView } from "motion/react";
 import { useRef } from "react";
 import { sva } from "styled-system/css";
+import { viewTransitionName } from "@/routes/-functions/view-transition-name";
 import { m } from "@/paraglide/messages";
 import type { BlogPostSummary } from "@/routes/-functions/blog";
 
@@ -207,7 +208,7 @@ export default function BlogCard({ post, index }: BlogCardProps) {
             animate={inView ? "show" : "hidden"}
             layout="position"
         >
-            <Link to="/blog/$slug" params={{ slug: post.slug }} className={`group ${styles.main}`}>
+            <Link to="/blog/$slug" params={{ slug: post.slug }} viewTransition className={`group ${styles.main}`}>
                 <div className={styles.left}>
                     <div className={styles.indexCol}>
                         <span className={styles.indexText}>{String(index + 1).padStart(2, "0")}</span>
@@ -216,7 +217,13 @@ export default function BlogCard({ post, index }: BlogCardProps) {
                         <span className={styles.dateText}>{formatShortDate(post.created)}</span>
                     </div>
                     <div className={styles.textCol}>
-                        <span className={styles.titleLink}>{post.title || post.slug}</span>
+                        <span
+                            className={styles.titleLink}
+                            data-view-transition="title"
+                            style={{ viewTransitionName: viewTransitionName("title", post.slug) }}
+                        >
+                            {post.title || post.slug}
+                        </span>
                     </div>
                 </div>
                 <div className={styles.right}>

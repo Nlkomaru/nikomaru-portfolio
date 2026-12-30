@@ -5,6 +5,7 @@ import { BLOG_INTEGRATION_ENABLED } from "@/config/blog-integration";
 import { m } from "../../../../../paraglide/messages";
 import { getLocale } from "../../../../../paraglide/runtime";
 import { blogCanonicalUrl, formatBlogDateDisplay } from "@/routes/-functions/blog";
+import { viewTransitionName } from "@/routes/-functions/view-transition-name";
 import { getBlogEmbeddings, getBlogPost, getBlogPosts } from "@/routes/-functions/blog-server";
 import { buildPageHead, SITE_ORIGIN } from "../../../../-functions/seo";
 import { getSlideEmbeddings, getSlides } from "../../talks/-functions/get-slides";
@@ -73,6 +74,7 @@ const blogDetailStyles = sva({
             fontWeight: "semibold",
             lineHeight: "1.35",
             color: "fg.subtle",
+            width: "fit-content",
         },
         date: {
             fontFamily: "mono",
@@ -237,7 +239,13 @@ function BlogPostPage() {
                 </Link>
 
                 <header className={styles.header}>
-                    <h1 className={styles.title}>{post.title || post.slug}</h1>
+                    <h1
+                        className={styles.title}
+                        data-view-transition="title"
+                        style={{ viewTransitionName: viewTransitionName("title", post.slug) }}
+                    >
+                        {post.title || post.slug}
+                    </h1>
                     {formattedDate ? (
                         <time className={styles.date} dateTime={post.created ?? undefined}>
                             {formattedDate}
