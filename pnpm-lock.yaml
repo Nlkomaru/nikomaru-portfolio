@@ -202,8 +202,8 @@ importers:
         specifier: ^11.14.0
         version: 11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2)
       '@fontsource/caveat':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource/jetbrains-mono':
         specifier: ^5.3.1
         version: 5.3.1
@@ -1081,8 +1081,8 @@ packages:
   '@floating-ui/utils@0.2.11':
     resolution: {integrity: sha512-RiB/yIh78pcIxl6lLMG0CgBXAZ2Y0eVHqMPYugu+9U0AeT6YBeiJpf7lbdJNIugFP5SIjwNRgo4DhR1Qxi26Gg==}
 
-  '@fontsource/caveat@6.0.0':
-    resolution: {integrity: sha512-F2+7r93mjaowUUAqIDzuvBhBnp58Tfu1HXWZVerpLK+f5qehEAUOVgeZuIqDxPvfQw2gVgDRUFsu016P8G/0zQ==}
+  '@fontsource/caveat@6.0.1':
+    resolution: {integrity: sha512-0PrZRH4CLrUEo4xCzqQK8xIRxY+zl7ZrJiN4y117TvqEDR2ft2VmHoFgqaw0BoFvw/P8K0MeXi3gCcx9i2ubeA==}
 
   '@fontsource/jetbrains-mono@5.3.1':
     resolution: {integrity: sha512-3OfoLKmS/+uhTMWUhJRlrzkw/1L0fFQ76nMa6KEa4XooF2vI1h8kFIf2G7LOt9GMiYnXWHBfFKwDjrpjqy/5bQ==}
@@ -8873,7 +8873,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.11': {}
 
-  '@fontsource/caveat@6.0.0': {}
+  '@fontsource/caveat@6.0.1': {}
 
   '@fontsource/jetbrains-mono@5.3.1': {}
 
