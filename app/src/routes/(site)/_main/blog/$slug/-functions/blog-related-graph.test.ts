@@ -5,6 +5,7 @@ import {
     buildBlogRelatedGraph,
     countCrossings,
     GRAPH_HEIGHT,
+    trimEdge,
     GRAPH_WIDTH,
     selectBlogRelatedItems,
 } from "./blog-related-graph";
@@ -149,8 +150,17 @@ describe("selectBlogRelatedItems", () => {
     });
 });
 
+test("trimEdge runs from rim to rim and never reverses", () => {
+    expect(trimEdge({ x: 0, y: 0 }, { x: 50, y: 0 }, 20, 16)).toEqual([
+        { x: 20, y: 0 },
+        { x: 34, y: 0 },
+    ]);
+    const [start, end] = trimEdge({ x: 0, y: 0 }, { x: 30, y: 0 }, 20, 16);
+    expect(end).toEqual(start);
+});
+
 describe("buildBlogRelatedGraph", () => {
-    test("matches 240x150 geometry with thumbnails, zero crossings, and mixed node kinds", () => {
+    test("fits the graph area with thumbnails, zero crossings, and mixed node kinds", () => {
         const slides = Array.from({ length: 4 }, (_, i) => makeSlide(i));
         const blogPosts = Array.from({ length: 5 }, (_, i) => makeBlog(i));
         const slideEmbeddings = Object.fromEntries(slides.map((s, i) => [s.id, basisVector(0.03 * (i + 1))]));
