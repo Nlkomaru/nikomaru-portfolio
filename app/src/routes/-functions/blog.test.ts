@@ -3,12 +3,12 @@ import {
     blogDateSortKey,
     extractBlogExcerpt,
     formatBlogPostMarkdown,
-    parseBibtexSummary,
     parseMdxFrontmatter,
     preprocessBlogMarkdown,
     resolveBlogDate,
     toBlogBibtex,
 } from "./blog";
+import { parseBibtexSummary } from "./blog-bibliography";
 
 describe("blog helpers", () => {
     it("resolves option.date over created and sorts accurately", () => {
@@ -49,6 +49,38 @@ describe("blog helpers", () => {
         expect(result.markdown).toContain("> **メモ**\n>\n> メモ内容");
         expect(result.markdown).toContain('<Image id="raw" />');
         expect(result.markdown).toContain('<Cite id="raw" />');
+    });
+
+    it("reads grouped names, LaTeX, and links from BibTeX as blog.nikomaru.dev does", () => {
+        expect(
+            parseBibtexSummary(
+                "navi",
+                "@misc{navi,\n  author = {{合宿免許自動車学校ナビ編集部}},\n  title = {特別項目とは？},\n  howpublished = {免許ナビ},\n  year = {2022},\n  url = {https://a.example/x},\n}",
+            ),
+        ).toEqual({
+            id: "navi",
+            authors: "合宿免許自動車学校ナビ編集部",
+            title: "特別項目とは？",
+            venue: "免許ナビ",
+            year: "2022",
+            url: "https://a.example/x",
+        });
+
+        const vaswani = parseBibtexSummary(
+            "v",
+            "@inproceedings{v, author={Ashish Vaswani and Shazeer, Noam and Niki Parmar and Jakob Uszkoreit}, title={Attention is {All} you Need}, year=2017, eprint={1706.03762}, archivePrefix={arXiv}}",
+        );
+        expect(vaswani.authors).toBe("Ashish Vaswani, Noam Shazeer, Niki Parmar et al.");
+        expect(vaswani.title).toBe("Attention is All you Need");
+        expect(vaswani.url).toBe("https://arxiv.org/abs/1706.03762");
+
+        const accents = String.raw`@book{k, author={G{\"o}del, Kurt}, title={50\% of \{x\}}, url={javascript:alert(1)}}`;
+        expect(parseBibtexSummary("k", accents)).toMatchObject({
+            authors: "Kurt Gödel",
+            title: "50% of {x}",
+            url: "",
+        });
+        expect(parseBibtexSummary("missing", "").title).toBe("missing");
     });
 
     it("builds a BibTeX entry in the blog.nikomaru.dev format", () => {
