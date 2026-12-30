@@ -8,12 +8,12 @@ import {
     type BlogRelatedPost,
     type EmbeddingsPayload,
     extractBlogExcerpt,
-    parseBibtexSummary,
     parseMdxFrontmatter,
     preprocessBlogMarkdown,
     resolveBlogDate,
     toBlogBibtex,
 } from "./blog";
+import { parseBibtexSummary } from "./blog-bibliography";
 
 interface ManifestPost {
     uuid: string;

@@ -217,23 +217,6 @@ export function extractBlogExcerpt(markdown: string, maxLength = 140): string {
     return `${cleaned.slice(0, maxLength - 1).trimEnd()}…`;
 }
 
-function readBibField(bibtex: string, field: string): string {
-    const re = new RegExp(`\\b${field}\\s*=\\s*(?:\\{([^}]*)\\}|"([^"]*)"|([^,\\n}]+))`, "i");
-    const match = re.exec(bibtex);
-    return (match?.[1] ?? match?.[2] ?? match?.[3] ?? "").replace(/\s+/g, " ").trim();
-}
-
-/** BibTeX エントリから表示用の書誌情報を抽出する。 */
-export function parseBibtexSummary(id: string, bibtex: string): BlogReference {
-    const title = readBibField(bibtex, "title") || id;
-    const authors = readBibField(bibtex, "author");
-    const venue =
-        readBibField(bibtex, "journal") || readBibField(bibtex, "booktitle") || readBibField(bibtex, "howpublished");
-    const year = readBibField(bibtex, "year");
-    const url = readBibField(bibtex, "url");
-    return { id, title, authors, venue, year, url };
-}
-
 const BIBTEX_MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
 
 /** LaTeX で特別な意味を持つ文字を、そのまま印字される形にする。 */
