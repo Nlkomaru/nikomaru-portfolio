@@ -11,6 +11,7 @@ import { m } from "../../../../paraglide/messages";
 import { getLocale } from "../../../../paraglide/runtime";
 import { buildPageHead } from "../../../-functions/seo";
 import TalksYearGroup, { type ArchiveEntry } from "./-components/talks-year-group";
+import { dateYear } from "./-functions/format-date";
 import { getSlides } from "./-functions/get-slides";
 import type { Slide } from "./-types/slide";
 
@@ -185,16 +186,10 @@ export const Route = createFileRoute("/(site)/_main/talks/")({
     component: SlidesPage,
 });
 
-function pickYear(raw: string | null | undefined): number {
-    if (!raw) return new Date().getFullYear();
-    const date = new Date(raw);
-    return Number.isNaN(date.getTime()) ? new Date().getFullYear() : date.getFullYear();
-}
-
 function groupByYear(entries: ArchiveEntry[]): Array<{ year: number; items: ArchiveEntry[] }> {
     const buckets = new Map<number, ArchiveEntry[]>();
     for (const entry of entries) {
-        const year = pickYear(entry.sortDate);
+        const year = dateYear(entry.sortDate);
         const list = buckets.get(year) ?? [];
         list.push(entry);
         buckets.set(year, list);

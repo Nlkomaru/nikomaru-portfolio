@@ -1,6 +1,7 @@
 import { motion, useInView } from "motion/react";
 import { useRef } from "react";
 import { sva } from "styled-system/css";
+import { formatShortDate } from "../-functions/format-date";
 import type { Slide } from "../-types/slide";
 import SlideCardBody from "./slide-card-body";
 import SlideCardThumbnail from "./slide-card-thumbnail";
@@ -71,21 +72,6 @@ interface SlideCardProps {
     index: number;
 }
 
-// 短い「FEB 12」形式の日付ラベルを生成する。プレゼン日が無ければ最終更新日を使う。
-function formatShortDate(slide: Slide): string {
-    const raw = slide.presentationDate ?? slide.lastUpdate;
-    if (!raw) {
-        return "—";
-    }
-    const date = new Date(raw);
-    if (Number.isNaN(date.getTime())) {
-        return "—";
-    }
-    const month = date.toLocaleString("en-US", { month: "short" });
-    const day = String(date.getDate()).padStart(2, "0");
-    return `${month} ${day}`;
-}
-
 // 右側のメタ情報にはページ数を表示する。
 function formatMeta(slide: Slide): string {
     return `${slide.pageCount}P`;
@@ -97,7 +83,8 @@ export default function SlideCard({ slide, index }: SlideCardProps) {
     const inView = useInView(rootRef, { once: true, margin: "-8% 0px" });
 
     const indexLabel = String(index + 1).padStart(2, "0");
-    const dateLabel = formatShortDate(slide);
+    // プレゼン日が無ければ最終更新日を使う。
+    const dateLabel = formatShortDate(slide.presentationDate ?? slide.lastUpdate);
     const metaLabel = formatMeta(slide);
 
     return (
