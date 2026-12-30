@@ -5,15 +5,13 @@ import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { sva } from "styled-system/css";
 import { BLOG_INTEGRATION_ENABLED } from "@/config/blog-integration";
+import { blogDateSortKey, type BlogPostSummary } from "@/routes/-functions/blog";
+import { getBlogPosts } from "@/routes/-functions/blog-server";
 import { m } from "../../../../paraglide/messages";
 import { getLocale } from "../../../../paraglide/runtime";
-import { blogDateSortKey, type BlogPostSummary } from "@/routes/-functions/blog";
-import { getBlogEmbeddings, getBlogPosts } from "@/routes/-functions/blog-server";
 import { buildPageHead } from "../../../-functions/seo";
-import TalksGraph from "./-components/talks-graph";
 import TalksYearGroup, { type ArchiveEntry } from "./-components/talks-year-group";
-import { getSlideEmbeddings, getSlides } from "./-functions/get-slides";
-import { buildUnifiedTalksGraph, type UnifiedTalksGraph } from "./-functions/talks-graph";
+import { getSlides } from "./-functions/get-slides";
 import type { Slide } from "./-types/slide";
 
 type ArchiveFilter = "all" | "slides" | "blog";
@@ -173,20 +171,8 @@ const talksYearListMotion = {
 
 export const Route = createFileRoute("/(site)/_main/talks/")({
     loader: async () => {
-        const [slides, blogPosts, slideEmbeddings, blogEmbeddings] = await Promise.all([
-            getSlides(),
-            getBlogPosts(),
-            getSlideEmbeddings(),
-            getBlogEmbeddings(),
-        ]);
-        const publicSlides = slides.filter((slide) => slide.type === "public");
-        const graph = buildUnifiedTalksGraph({
-            slides: publicSlides,
-            blogPosts: BLOG_INTEGRATION_ENABLED ? blogPosts : [],
-            slideEmbeddings,
-            blogEmbeddings: BLOG_INTEGRATION_ENABLED ? blogEmbeddings : {},
-        });
-        return { slides, blogPosts, graph };
+        const [slides, blogPosts] = await Promise.all([getSlides(), getBlogPosts()]);
+        return { slides, blogPosts };
     },
     staleTime: 1000 * 60 * 5,
     head: () =>
@@ -226,32 +212,17 @@ function formatCountLabel(count: number, suffix: string): string {
 }
 
 function SlidesPage() {
-    const { slides, blogPosts, graph } = Route.useLoaderData() as {
+    const { slides, blogPosts } = Route.useLoaderData() as {
         slides: Slide[];
         blogPosts: BlogPostSummary[];
-        graph: UnifiedTalksGraph;
     };
     const styles = talksPageStyles();
     const [query, setQuery] = useState("");
     const [filter, setFilter] = useState<ArchiveFilter>("all");
-    const [activeKey, setActiveKey] = useState<string | null>(null);
 
     const publicSlides = useMemo(() => slides.filter((slide) => slide.type === "public"), [slides]);
     const showBlogTabs = BLOG_INTEGRATION_ENABLED && blogPosts.length > 0;
     const effectiveFilter: ArchiveFilter = showBlogTabs ? filter : "slides";
-
-    const relatedKeys = useMemo(() => {
-        const set = new Set<string>();
-        if (!activeKey) return set;
-        const activeIndex = graph.nodes.findIndex((node) => node.key === activeKey);
-        if (activeIndex < 0) return set;
-        for (const edge of graph.edges) {
-            const neighborIdx = edge.from === activeIndex ? edge.to : edge.to === activeIndex ? edge.from : -1;
-            const neighbor = neighborIdx >= 0 ? graph.nodes[neighborIdx] : undefined;
-            if (neighbor) set.add(neighbor.key);
-        }
-        return set;
-    }, [activeKey, graph]);
 
     const entries = useMemo(() => {
         const normalized = query.trim().toLowerCase();
@@ -304,13 +275,6 @@ function SlidesPage() {
                 <motion.header className={styles.header} variants={talksHeaderMotion} initial="hidden" animate="show">
                     <h1 className={styles.headerTitle}>{m["talks.archiveTitle"]()}</h1>
                     <p className={styles.headerDescription}>{m["talks.archiveDescription"]()}</p>
-                    <TalksGraph
-                        graph={graph}
-                        activeKey={activeKey}
-                        filter={effectiveFilter}
-                        showBlogLegend={showBlogTabs}
-                        onActiveChange={setActiveKey}
-                    />
                 </motion.header>
 
                 <motion.div className={styles.controls} variants={talksControlsMotion} initial="hidden" animate="show">
@@ -362,9 +326,6 @@ function SlidesPage() {
                                 year={year}
                                 entries={items}
                                 countLabel={formatCountLabel(items.length, "Entries")}
-                                activeKey={activeKey}
-                                relatedKeys={relatedKeys}
-                                onActiveChange={setActiveKey}
                             />
                         ))
                     )}

@@ -2,7 +2,18 @@ import { sva } from "styled-system/css";
 import type { Slide } from "../-types/slide";
 
 const slideCardBodyStyles = sva({
-    slots: ["indexCol", "indexText", "dateCol", "dateText", "textCol", "titleText", "linkRow", "linkText", "textLink"],
+    slots: [
+        "indexCol",
+        "indexText",
+        "dateCol",
+        "dateText",
+        "textCol",
+        "titleLink",
+        "titleText",
+        "linkRow",
+        "linkText",
+        "textLink",
+    ],
     base: {
         indexCol: {
             display: { base: "none", md: "flex" },
@@ -37,7 +48,29 @@ const slideCardBodyStyles = sva({
             minWidth: 0,
             flex: "1 1 auto",
         },
+        titleLink: {
+            display: "block",
+            width: "fit-content",
+            maxW: "full",
+            textDecoration: "none",
+            outline: "none",
+            _after: {
+                content: '""',
+                position: "absolute",
+                inset: 0,
+                zIndex: 1,
+            },
+            "&:hover > span, &:focus-visible > span": {
+                backgroundSize: "100% 2px",
+            },
+            "&:focus-visible > span": {
+                outline: "2px solid",
+                outlineColor: "colorPalette.focusRing",
+                outlineOffset: "2px",
+            },
+        },
         titleText: {
+            display: "block",
             color: "fg.subtle",
             fontSize: { base: "sm", md: "md", lg: "lg" },
             fontWeight: "medium",
@@ -46,11 +79,14 @@ const slideCardBodyStyles = sva({
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
-            display: "block",
-            width: "full",
-            transition: "opacity 0.15s ease",
-            _hover: {
-                opacity: 0.72,
+            paddingBottom: "2px",
+            backgroundImage: "linear-gradient({colors.red.600}, {colors.red.600})",
+            backgroundRepeat: "no-repeat",
+            backgroundPosition: "0 100%",
+            backgroundSize: "0% 2px",
+            transition: "background-size 0.3s ease",
+            _dark: {
+                backgroundImage: "linear-gradient({colors.red.500}, {colors.red.500})",
             },
         },
         linkRow: {
@@ -65,22 +101,31 @@ const slideCardBodyStyles = sva({
             color: "fg.muted",
         },
         textLink: {
+            position: "relative",
+            zIndex: 2,
+            width: "fit-content",
             fontSize: { base: "xs", md: "sm" },
             lineHeight: "1.45",
-            textDecorationLine: "underline",
-            textDecorationStyle: "solid",
-            textDecorationThickness: "1.5px",
-            textUnderlineOffset: "2px",
-            textDecorationColor: "border.outline",
-            transition: "color 0.2s ease, text-decoration-color 0.2s ease",
+            textDecoration: "none",
+            paddingBottom: "2px",
+            backgroundImage:
+                "linear-gradient({colors.red.600}, {colors.red.600}), linear-gradient({colors.gray.300}, {colors.gray.300})",
+            backgroundRepeat: "no-repeat",
+            backgroundPosition: "0 100%, 0 100%",
+            backgroundSize: "0% 2px, 100% 2px",
+            transition: "background-size 0.3s ease, color 0.2s ease",
+            _dark: {
+                backgroundImage:
+                    "linear-gradient({colors.red.500}, {colors.red.500}), linear-gradient({colors.gray.700}, {colors.gray.700})",
+            },
             _focusVisible: {
                 outline: "2px solid",
-                outlineColor: "border.outline",
+                outlineColor: "colorPalette.focusRing",
                 outlineOffset: "2px",
-                borderRadius: "xs",
+                backgroundSize: "100% 2px, 100% 2px",
             },
             _hover: {
-                textDecorationColor: "fg",
+                backgroundSize: "100% 2px, 100% 2px",
             },
         },
     },
@@ -105,8 +150,8 @@ export default function SlideCardBody({ slide, indexLabel, dateLabel }: SlideCar
                 <span className={styles.dateText}>{dateLabel}</span>
             </div>
             <div className={styles.textCol}>
-                <a href={slide.slideUrl} className={styles.titleText} target={"_blank"} rel={"noopener noreferrer"}>
-                    {slide.title}
+                <a href={slide.slideUrl} className={styles.titleLink} target={"_blank"} rel={"noopener noreferrer"}>
+                    <span className={styles.titleText}>{slide.title}</span>
                 </a>
                 <div className={styles.linkRow}>
                     {hasPresentationLink ? (
