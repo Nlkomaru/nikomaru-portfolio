@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { sva } from "styled-system/css";
 import { m } from "@/paraglide/messages";
 import type { BlogRelatedGraph as BlogRelatedGraphData, BlogRelatedGraphNode } from "../-functions/blog-related-graph";
@@ -39,15 +39,16 @@ const relatedPostsStyles = sva({
             mx: "auto",
             color: "fg.muted",
             position: { base: "relative", xl: "fixed" },
-            right: { xl: "6" },
-            bottom: { xl: "4" },
+            left: { xl: "min(calc(50vw + 396px), calc(100vw - 264px))" },
+            bottom: { xl: "8" },
             zIndex: { xl: "10" },
             w: "240px",
             mt: { base: "4", xl: "0" },
-            "@media (width < 1280px)": {
-                "&:not([data-seen]) [data-related-anim]": {
-                    animationPlayState: "paused",
-                },
+            "&:not([data-ready]) [data-related-anim]": {
+                animationPlayState: "paused",
+            },
+            "&:not([data-ready]) [data-related-caption]": {
+                opacity: 0,
             },
         },
         canvas: {
@@ -60,8 +61,7 @@ const relatedPostsStyles = sva({
             pointerEvents: "none",
         },
         edge: {
-            strokeDasharray: "1",
-            animation: "related-edge-draw 450ms cubic-bezier(0.22, 1, 0.36, 1) backwards",
+            animation: "related-edge-draw 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards",
         },
         node: {
             position: "absolute",
@@ -130,6 +130,7 @@ const relatedPostsStyles = sva({
             lineHeight: "1.6",
             color: "fg.muted",
             mt: "1",
+            transition: "opacity 300ms ease",
         },
         list: {
             display: { base: "flex", xl: "none" },
@@ -189,11 +190,31 @@ const relatedPostsStyles = sva({
     },
 });
 
-function NodeFace({ node, imageClass }: { node: BlogRelatedGraphNode; imageClass: string }) {
+function NodeFace({
+    node,
+    imageClass,
+    loading = "lazy",
+    onImageSettled,
+}: {
+    node: BlogRelatedGraphNode;
+    imageClass: string;
+    loading?: "eager" | "lazy";
+    onImageSettled?: () => void;
+}) {
     if (!node.thumbnailUrl) {
         return <>{(node.title || node.idOrSlug).slice(0, 1)}</>;
     }
-    return <img src={node.thumbnailUrl} alt="" loading="lazy" className={imageClass} />;
+    return (
+        <img
+            src={node.thumbnailUrl}
+            alt=""
+            loading={loading}
+            data-related-node-key={onImageSettled ? node.key : undefined}
+            className={imageClass}
+            onLoad={onImageSettled}
+            onError={onImageSettled}
+        />
+    );
 }
 
 interface BlogRelatedGraphProps {
@@ -202,14 +223,51 @@ interface BlogRelatedGraphProps {
 
 /**
  * Matches blog.nikomaru.dev's RelatedPosts image graph:
- * blog posts are circular thumbnails, slides are square thumbnails,
- * floating bottom-right on xl viewports and inline with a thumbnail list below xl.
+ * waits for node thumbnails before growing edges from the root outward.
  */
 export default function BlogRelatedGraph({ graph }: BlogRelatedGraphProps) {
     const styles = relatedPostsStyles();
     const [active, setActive] = useState<string | null>(null);
     const graphRef = useRef<HTMLDivElement>(null);
     const [seen, setSeen] = useState(false);
+
+    const expectedImageKeys = useMemo(
+        () => new Set(graph.nodes.filter((node) => node.thumbnailUrl).map((node) => node.key)),
+        [graph.nodes],
+    );
+    const settledKeysRef = useRef<Set<string>>(new Set());
+    const [imagesReady, setImagesReady] = useState(() => expectedImageKeys.size === 0);
+
+    const markSettled = useCallback(
+        (key: string) => {
+            if (settledKeysRef.current.has(key)) return;
+            settledKeysRef.current.add(key);
+            if (settledKeysRef.current.size >= expectedImageKeys.size) {
+                setImagesReady(true);
+            }
+        },
+        [expectedImageKeys.size],
+    );
+
+    useEffect(() => {
+        settledKeysRef.current = new Set();
+        if (expectedImageKeys.size === 0) {
+            setImagesReady(true);
+            return;
+        }
+        setImagesReady(false);
+        const element = graphRef.current;
+        if (element) {
+            for (const img of element.querySelectorAll<HTMLImageElement>("img[data-related-node-key]")) {
+                const key = img.dataset.relatedNodeKey;
+                if (key && img.complete) {
+                    markSettled(key);
+                }
+            }
+        }
+        const timer = window.setTimeout(() => setImagesReady(true), 1000);
+        return () => window.clearTimeout(timer);
+    }, [expectedImageKeys, markSettled]);
 
     useEffect(() => {
         const element = graphRef.current;
@@ -218,7 +276,7 @@ export default function BlogRelatedGraph({ graph }: BlogRelatedGraphProps) {
             ([entry]) => {
                 if (entry?.isIntersecting) setSeen(true);
             },
-            { threshold: 0.5 },
+            { threshold: 0.1 },
         );
         observer.observe(element);
         return () => observer.disconnect();
@@ -226,10 +284,12 @@ export default function BlogRelatedGraph({ graph }: BlogRelatedGraphProps) {
 
     if (graph.nodes.length < 2) return null;
 
+    const isReady = imagesReady && seen;
+
     return (
         <aside aria-label={m["blog.relatedHeading"]()} className={styles.root}>
             <h2 className={styles.heading}>{m["blog.relatedHeading"]()}</h2>
-            <div ref={graphRef} className={styles.graph} data-seen={seen || undefined}>
+            <div ref={graphRef} className={styles.graph} data-ready={isReady || undefined}>
                 <div className={styles.canvas}>
                     <svg aria-hidden="true" width={graph.width} height={graph.height} className={styles.svg}>
                         {graph.edges.map(([a, b]) => (
@@ -242,8 +302,9 @@ export default function BlogRelatedGraph({ graph }: BlogRelatedGraphProps) {
                                 y2={graph.nodes[b]?.y}
                                 stroke="currentColor"
                                 pathLength={1}
+                                strokeDasharray={1}
                                 className={styles.edge}
-                                style={{ animationDelay: `${340 + b * 120}ms` }}
+                                style={{ animationDelay: `${140 + Math.max(b - 1, 0) * 110}ms` }}
                             />
                         ))}
                     </svg>
@@ -252,6 +313,7 @@ export default function BlogRelatedGraph({ graph }: BlogRelatedGraphProps) {
                         const nodeClass = `${styles.node} ${isSlide ? styles.nodeSlide : styles.nodeBlog}`;
                         const imageClass = isSlide ? styles.nodeImageSlide : styles.nodeImageBlog;
                         const label = node.title || node.idOrSlug;
+                        const delay = i === 0 ? "0ms" : `${260 + (i - 1) * 110}ms`;
                         const commonProps = {
                             "data-related-anim": "",
                             "data-kind": node.kind,
@@ -262,7 +324,7 @@ export default function BlogRelatedGraph({ graph }: BlogRelatedGraphProps) {
                             style: {
                                 left: node.x,
                                 top: node.y,
-                                animationDelay: `${400 + i * 120}ms`,
+                                animationDelay: delay,
                             },
                             onMouseEnter: () => setActive(label),
                             onMouseLeave: () => setActive(null),
@@ -278,16 +340,26 @@ export default function BlogRelatedGraph({ graph }: BlogRelatedGraphProps) {
                                 rel="noopener noreferrer"
                                 {...commonProps}
                             >
-                                <NodeFace node={node} imageClass={imageClass} />
+                                <NodeFace
+                                    node={node}
+                                    imageClass={imageClass}
+                                    loading="eager"
+                                    onImageSettled={() => markSettled(node.key)}
+                                />
                             </a>
                         ) : (
                             <Link key={node.key} to="/blog/$slug" params={{ slug: node.idOrSlug }} {...commonProps}>
-                                <NodeFace node={node} imageClass={imageClass} />
+                                <NodeFace
+                                    node={node}
+                                    imageClass={imageClass}
+                                    loading="eager"
+                                    onImageSettled={() => markSettled(node.key)}
+                                />
                             </Link>
                         );
                     })}
                 </div>
-                <p aria-hidden="true" className={styles.caption}>
+                <p aria-hidden="true" data-related-caption="" className={styles.caption}>
                     {active ?? m["blog.relatedHeading"]()}
                 </p>
             </div>
