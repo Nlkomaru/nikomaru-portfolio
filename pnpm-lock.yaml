@@ -214,8 +214,8 @@ importers:
         specifier: ^6.0.0
         version: 6.0.0
       '@fontsource/space-mono':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.1
+        version: 6.0.1
       '@inlang/paraglide-js':
         specifier: ^3.5.1
         version: 3.5.1(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.27.7)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(typescript@7.1.2)(yaml@2.9.1))(typescript@7.1.2)
@@ -1093,8 +1093,8 @@ packages:
   '@fontsource/poppins@6.0.0':
     resolution: {integrity: sha512-H1aENz9cCd0b5L5S/wFGo7/kyFzX0JpJ4jwjw3xpVstzbIKjnpgZ4oRmVx0ALn57+0OvrHq+0zf4e14ZiCO9TA==}
 
-  '@fontsource/space-mono@5.3.1':
-    resolution: {integrity: sha512-9GvOsaKXmry6gyltiNRn9fziPrYSHnAL6icqdl5KSujwjFFLaaaBjjSpZHg93LLYeoO9CQTTGpq+BH/bTmifDw==}
+  '@fontsource/space-mono@6.0.1':
+    resolution: {integrity: sha512-nGO8IzWRprRnL1EuolgRSycvjPeGSmli3AkEr88lF2L5/eAVcHDOKjAq4oIdQ4YTYDWGUebWUZZxynC+JK4+Gg==}
 
   '@formatjs/fast-memoize@3.1.8':
     resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
@@ -8881,7 +8881,7 @@ snapshots:
 
   '@fontsource/poppins@6.0.0': {}
 
-  '@fontsource/space-mono@5.3.1': {}
+  '@fontsource/space-mono@6.0.1': {}
 
   '@formatjs/fast-memoize@3.1.8': {}
 
