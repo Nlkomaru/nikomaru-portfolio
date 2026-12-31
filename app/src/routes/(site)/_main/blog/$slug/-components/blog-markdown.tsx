@@ -2,6 +2,7 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { sva } from "styled-system/css";
 import ImagePreview from "@/components/image-preview";
+import { remarkBlogDirectives } from "../-functions/remark-blog-directives";
 
 const blogMarkdownStyles = sva({
     slots: [
@@ -16,6 +17,8 @@ const blogMarkdownStyles = sva({
         "orderedList",
         "listItem",
         "blockquote",
+        "aligned",
+        "admonition",
         "inlineCode",
         "pre",
         "horizontalRule",
@@ -115,6 +118,37 @@ const blogMarkdownStyles = sva({
             pl: "1",
         },
         blockquote: {
+            position: "relative",
+            display: "flex",
+            flexDirection: "column",
+            gap: "1em",
+            px: "5",
+            py: "2",
+            fontSize: "0.9em",
+            lineHeight: "1.75",
+            whiteSpace: "pre-line",
+            color: "fg.muted",
+            // 囲みやコードと見分けられるよう、背景ではなく左上と右下のかぎ括弧で示す。
+            "&::before, &::after": {
+                content: '""',
+                position: "absolute",
+                boxSize: "3.5",
+                borderColor: "gray.400",
+                pointerEvents: "none",
+                _dark: { borderColor: "gray.600" },
+            },
+            _before: { top: "0", left: "0", borderTopWidth: "2px", borderLeftWidth: "2px" },
+            _after: { bottom: "0", right: "0", borderBottomWidth: "2px", borderRightWidth: "2px" },
+        },
+        aligned: {
+            display: "flex",
+            flexDirection: "column",
+            gap: "1em",
+            whiteSpace: "pre-line",
+            "&[data-align=center]": { textAlign: "center" },
+            "&[data-align=right]": { textAlign: "right" },
+        },
+        admonition: {
             borderLeftWidth: "3px",
             borderColor: "border.default",
             bg: "bg.subtle",
@@ -187,7 +221,7 @@ export default function BlogMarkdown({ markdown }: { markdown: string }) {
     return (
         <div className={styles.root}>
             <Markdown
-                remarkPlugins={[remarkGfm]}
+                remarkPlugins={[remarkGfm, remarkBlogDirectives]}
                 components={{
                     h1: ({ children }) => <h2 className={styles.heading2}>{children}</h2>,
                     h2: ({ children }) => <h2 className={styles.heading2}>{children}</h2>,
@@ -230,6 +264,13 @@ export default function BlogMarkdown({ markdown }: { markdown: string }) {
                         </div>
                     ),
                     blockquote: ({ children }) => <blockquote className={styles.blockquote}>{children}</blockquote>,
+                    // 揃えと囲みは remarkBlogDirectives が作る。ほかの div と aside は本文に現れない。
+                    div: ({ children, node }) => (
+                        <div className={styles.aligned} data-align={node?.properties.dataAlign}>
+                            {children}
+                        </div>
+                    ),
+                    aside: ({ children }) => <aside className={styles.admonition}>{children}</aside>,
                     code: ({ children, className }) => {
                         const isBlock = Boolean(className?.includes("language-"));
                         if (isBlock) {

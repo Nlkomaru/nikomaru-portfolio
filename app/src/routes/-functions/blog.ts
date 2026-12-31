@@ -12,14 +12,6 @@ export interface EmbeddingsPayload {
 }
 
 const DATE_ONLY_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
-const ADMONITION_LABELS: Record<string, string> = {
-    note: "メモ",
-    tip: "ヒント",
-    info: "情報",
-    caution: "注意",
-    danger: "警告",
-};
-
 export interface BlogPostSummary {
     uuid: string;
     slug: string;
@@ -146,8 +138,8 @@ function readAttr(attrs: string, name: string): string | null {
 }
 
 /**
- * hagaki 固有の MDX タグ・ディレクティブを標準 Markdown に変換する。
- * `<Image>` → `![](...)`、`<Cite>` → `[n](#ref-id)`、`:::note` → 引用ブロック。
+ * hagaki 固有の MDX タグを標準 Markdown に変換する。
+ * `<Image>` → `![](...)`、`<Cite>` → `[n](#ref-id)`。`:::note` などは描画時に変換する。
  */
 export function preprocessBlogMarkdown(
     markdown: string,
@@ -185,14 +177,7 @@ export function preprocessBlogMarkdown(
         return `[${index + 1}](#ref-${encodeURIComponent(id)})`;
     });
 
-    // 4. `:::note ... :::` などのディレクティブを引用ブロックへ変換
-    out = out.replace(/^:::(\w+)[^\n]*\n([\s\S]*?)\n:::[ \t]*$/gm, (_match, kind: string, content: string) => {
-        const label = ADMONITION_LABELS[kind.toLowerCase()] ?? kind;
-        const quotedLines = content.split("\n").map((line) => (line.trim() ? `> ${line}` : ">"));
-        return `> **${label}**\n>\n${quotedLines.join("\n")}`;
-    });
-
-    // 5. 退避したコードブロックを復元
+    // 4. 退避したコードブロックを復元
     out = out.replace(/\uE000CODE_(\d+)\uE001/g, (_match, index: string) => codeBlocks[Number(index)] ?? "");
 
     return { markdown: out, citedIds };
@@ -205,6 +190,7 @@ export function extractBlogExcerpt(markdown: string, maxLength = 140): string {
         .replace(/~~~[\s\S]*?~~~/g, " ")
         .replace(/<Image\b[^>]*\/>/g, " ")
         .replace(/<Cite\b[^>]*\/>/g, " ")
+        .replace(/<SoftBreak\s*\/>/g, "")
         .replace(/^:::.*$/gm, " ")
         .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
         .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")

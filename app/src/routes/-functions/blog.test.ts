@@ -37,7 +37,6 @@ describe("blog helpers", () => {
             '<Image imageId="img0" alt="写真" />',
             '<Image id="img1" alt="カメラ" />',
             '参考<Cite id="refA" />と<Cite id="refB" />、再引用<Cite id="refA" />。',
-            ":::note\nメモ内容\n:::",
             '```md\n<Image id="raw" />\n<Cite id="raw" />\n```',
         ].join("\n\n");
 
@@ -46,7 +45,6 @@ describe("blog helpers", () => {
         expect(result.markdown).toContain("![写真](https://cdn.example/article/uuid-1/assets/img0.avif)");
         expect(result.markdown).toContain("![カメラ](https://cdn.example/article/uuid-1/assets/img1.avif)");
         expect(result.markdown).toContain("[1](#ref-refA)と[2](#ref-refB)、再引用[1](#ref-refA)");
-        expect(result.markdown).toContain("> **メモ**\n>\n> メモ内容");
         expect(result.markdown).toContain('<Image id="raw" />');
         expect(result.markdown).toContain('<Cite id="raw" />');
     });
