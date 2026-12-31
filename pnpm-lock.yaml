@@ -211,8 +211,8 @@ importers:
         specifier: ^6.0.0
         version: 6.0.0
       '@fontsource/poppins':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/space-mono':
         specifier: ^5.3.1
         version: 5.3.1
@@ -1090,8 +1090,8 @@ packages:
   '@fontsource/noto-sans-jp@6.0.0':
     resolution: {integrity: sha512-lBzmqE1RtFobYYG/YBDA7EdVw77bY704uz20iy0jDpwG75/dllVHIyAcVgd/Tafgcvnz9nRlfAnhSj0AtQBnkA==}
 
-  '@fontsource/poppins@5.3.1':
-    resolution: {integrity: sha512-sH7ktN6Hs8VatX6SgvQCVDXk3HonZZNMPhjJT3PaY/4qhzDWKDcqydQG/550sqbjiSLrEqHTsr0EnAT+zcgq/A==}
+  '@fontsource/poppins@6.0.0':
+    resolution: {integrity: sha512-H1aENz9cCd0b5L5S/wFGo7/kyFzX0JpJ4jwjw3xpVstzbIKjnpgZ4oRmVx0ALn57+0OvrHq+0zf4e14ZiCO9TA==}
 
   '@fontsource/space-mono@5.3.1':
     resolution: {integrity: sha512-9GvOsaKXmry6gyltiNRn9fziPrYSHnAL6icqdl5KSujwjFFLaaaBjjSpZHg93LLYeoO9CQTTGpq+BH/bTmifDw==}
@@ -8879,7 +8879,7 @@ snapshots:
 
   '@fontsource/noto-sans-jp@6.0.0': {}
 
-  '@fontsource/poppins@5.3.1': {}
+  '@fontsource/poppins@6.0.0': {}
 
   '@fontsource/space-mono@5.3.1': {}
 
