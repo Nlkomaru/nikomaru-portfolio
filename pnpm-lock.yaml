@@ -208,8 +208,8 @@ importers:
         specifier: ^6.0.1
         version: 6.0.1
       '@fontsource/noto-sans-jp':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource/poppins':
         specifier: ^6.0.0
         version: 6.0.0
@@ -1090,8 +1090,8 @@ packages:
   '@fontsource/jetbrains-mono@6.0.1':
     resolution: {integrity: sha512-MDLianKJH5ftjBiobI6ZkzSiAbdjudgtSSw2EcNQcktx0mAYdhfcVa1fQIE91Fd0Ii9BU7kYCO1LlPbAZr6PKQ==}
 
-  '@fontsource/noto-sans-jp@6.0.0':
-    resolution: {integrity: sha512-lBzmqE1RtFobYYG/YBDA7EdVw77bY704uz20iy0jDpwG75/dllVHIyAcVgd/Tafgcvnz9nRlfAnhSj0AtQBnkA==}
+  '@fontsource/noto-sans-jp@6.0.1':
+    resolution: {integrity: sha512-2Kf8V/t6+38eTzrQL01DO+uYaflpK9EDHuXtMEywiZDXJLqSwI/MXvpBqY9zs/g0fvgF1iakOdz60CGbXPfi0w==}
 
   '@fontsource/poppins@6.0.0':
     resolution: {integrity: sha512-H1aENz9cCd0b5L5S/wFGo7/kyFzX0JpJ4jwjw3xpVstzbIKjnpgZ4oRmVx0ALn57+0OvrHq+0zf4e14ZiCO9TA==}
@@ -8892,7 +8892,7 @@ snapshots:
 
   '@fontsource/jetbrains-mono@6.0.1': {}
 
-  '@fontsource/noto-sans-jp@6.0.0': {}
+  '@fontsource/noto-sans-jp@6.0.1': {}
 
   '@fontsource/poppins@6.0.0': {}
 
